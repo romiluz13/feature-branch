@@ -5,11 +5,12 @@ import { mkdtempSync, readFileSync, readdirSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const bin = new URL('../bin/feature-branch.js', import.meta.url).pathname;
+const bin = fileURLToPath(new URL('../bin/feature-branch.js', import.meta.url));
 const run = (args, env = {}) => new Promise((done) => {
   const cwd = mkdtempSync(join(tmpdir(), 'feature-branch-'));
-  execFile(process.execPath, [bin, ...args], { cwd, env: { PATH: process.env.PATH, ...env } }, (error, stdout, stderr) => done({ code: error?.code ?? 0, stdout, stderr, cwd, files: readdirSync(cwd) }));
+  execFile(process.execPath, [bin, ...args], { cwd, env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot ?? '', ...env } }, (error, stdout, stderr) => done({ code: error?.code ?? 0, stdout, stderr, cwd, files: readdirSync(cwd) }));
 });
 
 test('makes a poster from an included sample with the fake painter, offline', async () => {

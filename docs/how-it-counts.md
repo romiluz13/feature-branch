@@ -29,7 +29,7 @@ If none is true, a looser version of noir, road movie, heist or western is used.
 
 GitHub search returns at most 1,000 results, and copies in other people's mirrors use them up. Above that:
 
-- If most recent work is in the account's own repositories, or copies leave fewer than 100 commits to count and the account's own repositories hold more, the poster keeps to those, says so, and leaves out pull requests.
+- If the account's own repositories have at least 100 results, the poster keeps to those when most recent work is there, or when copies leave fewer than 100 commits to count and they hold more. It says so, and leaves out pull requests.
 - Otherwise, or if that is still over 1,000, it covers the most recent commits and prints the date it starts from. Pull request totals then say "in 2026", because they cover the whole year.
 
 ## Pull requests and the catchphrase
