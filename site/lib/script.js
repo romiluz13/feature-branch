@@ -18,7 +18,7 @@ const GENRES = [
   ['arthouse', (f) => f.commits <= 30],
   ['noir', (f) => f.nightCommits !== null && share(f.nightCommits, f.commits) >= 0.2],
   ['western', (f) => share(f.repos[0].commits, f.commits) >= 0.6],
-  ['disaster', (f) => !f.since && share(f.peakMonth.commits, f.commits) >= 0.35],
+  ['disaster', (f) => !f.since && !f.ownOnly && share(f.peakMonth.commits, f.commits) >= 0.35],
   ['space', (f) => f.streak.days >= 14],
   ['road', (f) => share(f.weekendCommits, f.commits) >= 0.35],
   ['heist', (f) => f.repos.length >= 10],
@@ -91,6 +91,7 @@ export function script(f, { take = 0 } = {}) {
   const genre = GENRES.find(([, fits]) => fits(f))[0];
   const titles = TITLES[genre](f).filter(Boolean);
   const { title, tagline } = titles[((take % titles.length) + titles.length) % titles.length];
+  const scoped = f.ownOnly ? `${tagline} Own repositories only.` : tagline;
   const star = f.name?.trim() || f.login;
   const cast = f.repos.slice(0, 4).map((r) => short(r.name));
   const credit = (role, text) => ({ role, text });
@@ -117,7 +118,7 @@ export function script(f, { take = 0 } = {}) {
   const span = f.since ? `Since ${date(f.since)}, through ${date(f.through)} ${f.year}` : f.over ? `The whole of ${f.year}` : `${f.year}, through ${date(f.through)}`;
 
   return {
-    genre, takes: titles.length, title: title.map((l) => l.replaceAll('\u00a0', ' ')), words: title.join(' ').split(' '), tagline, star, credits,
+    genre, takes: titles.length, title: title.map((l) => l.replaceAll('\u00a0', ' ')), words: title.join(' ').split(' '), tagline: scoped, star, credits,
     span: f.ownOnly ? `Own repositories. ${span}` : span,
     address: `github.com/${f.login}`,
   };

@@ -70,6 +70,17 @@ test('accepts a list a hair short of GitHub\'s total', async () => {
   assert.equal((await run(github({ commits: many(199), commitTotal: 200 }))).commits.length, 199);
 });
 
+test('one commit copied into a thousand mirrors does not hide a year of own work', async () => {
+  const copies = Array.from({ length: 1200 }, (_, i) => ({ ...commit('org', '2026-12-20T10:00:00+02:00'), repo: `mirror${i}/app` }));
+  const year = await run(github({ commits: [...many(300), ...copies] }));
+  assert.deepEqual([year.commits.length, year.ownOnly], [300, true]);
+});
+
+test('a small list may be one short', async () => {
+  assert.equal((await run(github({ commits: many(11), commitTotal: 12 }))).commits.length, 11);
+  await assert.rejects(run(github({ commits: many(10), commitTotal: 12 })), /partial list/i);
+});
+
 test('refuses to make a poster from commit results GitHub calls incomplete', async () => {
   await assert.rejects(run(github({ commits: many(3), incomplete: (kind) => kind === 'commits' })), /partial list/i);
 });

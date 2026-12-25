@@ -45,6 +45,15 @@ test('a cut-off year states the date it starts from', () => {
   assert.match(s.span, /since 5 January/i);
 });
 
+test('a spike in own repositories is not called the whole year', () => {
+  const december = Array.from({ length: 120 }, (_, i) => ({ at: at(`12-${String(1 + (i % 9)).padStart(2, '0')}`), repo: `sam--ple/r${i % 4}` }));
+  for (const take of [0, 1, 2]) {
+    const s = script(facts(year(december, { ownOnly: true })), { take });
+    assert.notEqual(s.genre, 'disaster');
+    assert.match(s.tagline, /Own repositories only\.$/);
+  }
+});
+
 test('pull requests in a cut-off year are labelled as the whole of 2026', () => {
   const s = script(facts(year(days(60).map((d) => ({ at: at(d), repo: 'sam--ple/kite' })), { since: '2026-01-05', prsOpened: 204, prsMerged: 140 })));
   assert.match(words(s), /204 pull requests opened in 2026/);

@@ -53,18 +53,54 @@ export async function collect(login, { fetch = globalThis.fetch, token, now = ne
   };
   // Copies in other people's mirrors can bury a year far past the cap. When most recent work also sits in the
   // person's own repositories, those hold the same commits without the copies.
-  let scope = '', first = await commitPage(scope, 1, 1);
-  if (first.total_count > SEARCH_CAP) {
-    const own = await commitPage(` user:${login}`, 1, 1);
+  const everywhere = await commitPage('', 1, 1);
+  let own = null, ownFirst = false;
+  if (everywhere.total_count > SEARCH_CAP) {
+    own = await commitPage(` user:${login}`, 1, 1);
     const shas = ({ items }) => new Set(items.filter((i) => !(i.parents?.length > 1)).map((i) => i.sha));
-    const mine = shas(own), recent = [...shas(first)];
-    if (own.total_count >= OWN_ENOUGH && recent.filter((sha) => mine.has(sha)).length * 2 > recent.length) [scope, first] = [` user:${login}`, own];
+    const mine = shas(own), recent = [...shas(everywhere)];
+    if (own.total_count < OWN_ENOUGH) own = null;
+    else ownFirst = recent.filter((sha) => mine.has(sha)).length * 2 > recent.length;
   }
-  const total = first.total_count, pages = Math.ceil(Math.min(total, SEARCH_CAP) / PAGE);
-  const items = [...first.items];
-  for (let page = 2; page <= pages; page++) items.push(...(await commitPage(scope, page, pages)).items);
-  if (items.length < Math.min(total, SEARCH_CAP) * 0.98) throw new Error(PARTIAL);
 
+  const read = async (scope, first) => {
+    const total = first.total_count, listed = Math.min(total, SEARCH_CAP), pages = Math.ceil(listed / PAGE);
+    const items = [...first.items];
+    for (let page = 2; page <= pages; page++) items.push(...(await commitPage(scope, page, pages)).items);
+    if (items.length < listed - Math.max(1, listed * 0.02)) throw new Error(PARTIAL);
+    const commits = distinct(items, login, now);
+    if (total <= SEARCH_CAP || !commits.length) return { commits, since: null };
+    // The oldest day of a cut-off list may be cut in half, so the window starts on the day after it.
+    const oldest = commits[0].at.slice(0, 10);
+    const whole = commits.filter((c) => c.at.slice(0, 10) > oldest);
+    return whole.length ? { commits: whole, since: whole[0].at.slice(0, 10) } : null;
+  };
+  const inOwn = () => read(` user:${login}`, own);
+  let ownOnly = ownFirst, found = ownFirst ? await inOwn() : await read('', everywhere);
+  if (!found && own && !ownFirst) [ownOnly, found] = [true, await inOwn()];
+  if (!found) throw new Error('GitHub lists only the latest 1,000 results, and commits or copies from a single day fill them all, so the rest of the year cannot be counted.');
+  const { commits, since } = found;
+
+  const prs = async (field) => (await search(`issues?q=${encodeURIComponent(`author:${login} type:pr ${field}:${YEAR}-01-01..${YEAR}-12-31`)}&per_page=1`))?.total_count ?? null;
+  // Someone further east may already be a day ahead of UTC.
+  const today = [now.toISOString().slice(0, 10), commits.at(-1)?.at.slice(0, 10) ?? ''].sort().at(-1);
+  return {
+    login: profile.login,
+    name: profile.name,
+    year: YEAR,
+    since,
+    ownOnly,
+    over: now >= Date.UTC(YEAR + 1, 0, 1, 12),
+    through: today < `${YEAR}-12-31` ? today : `${YEAR}-12-31`,
+    prsOpened: await prs('created'),
+    prsMerged: await prs('merged'),
+    commits,
+    repos: repos.map((r) => ({ name: r.full_name, language: r.language })),
+  };
+}
+
+// One entry per commit, however many repositories hold a copy, credited to the person's own copy if there is one.
+function distinct(items, login, now) {
   const copies = new Map();
   for (const item of items) {
     const at = item.commit.author.date;
@@ -76,38 +112,10 @@ export async function collect(login, { fetch = globalThis.fetch, token, now = ne
   for (const { repos } of copies.values()) for (const name of repos) weight.set(name, (weight.get(name) ?? 0) + 1);
   const own = (name) => name.toLowerCase().startsWith(`${login.toLowerCase()}/`);
   const home = (names) => [...names].sort((a, b) => own(b) - own(a) || weight.get(b) - weight.get(a) || (a < b ? -1 : 1))[0];
-
-  let commits = [...copies.values()].map(({ at, message, repos }) => {
+  return [...copies.values()].map(({ at, message, repos }) => {
     const said = catchphrase(message);
     return { at, repo: home(repos), ...(said && { said }) };
   }).sort((a, b) => (a.at < b.at ? -1 : 1));
-
-  // The oldest day of a cut-off list may be cut in half, so the window starts on the day after it.
-  let since = null;
-  if (total > SEARCH_CAP && commits.length) {
-    const oldest = commits[0].at.slice(0, 10);
-    const whole = commits.filter((c) => c.at.slice(0, 10) > oldest);
-    if (!whole.length) throw new Error('GitHub lists only the latest 1,000 results, and commits or copies from a single day fill them all, so the rest of the year cannot be counted.');
-    commits = whole;
-    since = commits[0].at.slice(0, 10);
-  }
-
-  const prs = async (field) => (await search(`issues?q=${encodeURIComponent(`author:${login} type:pr ${field}:${YEAR}-01-01..${YEAR}-12-31`)}&per_page=1`))?.total_count ?? null;
-  // Someone further east may already be a day ahead of UTC.
-  const today = [now.toISOString().slice(0, 10), commits.at(-1)?.at.slice(0, 10) ?? ''].sort().at(-1);
-  return {
-    login: profile.login,
-    name: profile.name,
-    year: YEAR,
-    since,
-    ownOnly: scope !== '',
-    over: now >= Date.UTC(YEAR + 1, 0, 1, 12),
-    through: today < `${YEAR}-12-31` ? today : `${YEAR}-12-31`,
-    prsOpened: await prs('created'),
-    prsMerged: await prs('merged'),
-    commits,
-    repos: repos.map((r) => ({ name: r.full_name, language: r.language })),
-  };
 }
 
 const CATCHPHRASES = ['fix', 'fixes', 'wip', 'typo', 'oops', 'update', 'updates', 'tweak', 'tweaks', 'cleanup', 'final', 'test', 'minor', 'lint', 'changes', 'stuff', 'refactor', 'format', 'bump', 'more', 'fix typo', 'fix tests', 'fix lint', 'fix build', 'fix ci', 'small fix', 'minor fixes', 'update readme', 'initial commit'];
