@@ -52,6 +52,24 @@ test('keeps the recent window for someone who works mostly in other people\'s re
   assert.ok(year.since);
 });
 
+test('a side project does not displace the main job', async () => {
+  const job = many(1500, Date.UTC(2026, 3, 1, 12)).map((c) => ({ ...c, repo: 'bigco/app' }));
+  const side = many(150, Date.UTC(2026, 3, 3, 12)).map((c, i) => ({ ...c, sha: `side${i}`, repo: 'sam--ple/dotfiles' }));
+  const year = await run(github({ commits: [...job, ...side] }));
+  assert.equal(year.ownOnly, false);
+  assert.ok(year.commits.some((c) => c.repo === 'bigco/app'));
+});
+
+test('an account GitHub cannot search by owner still gets its recent window', async () => {
+  const gh = github({ commits: many(1500, Date.UTC(2026, 3, 1, 12)).map((c) => ({ ...c, repo: 'bigco/app' })) });
+  const fetch = (url, init) => (decodeURIComponent(url).includes(' user:') ? new Response('{}', { status: 422 }) : gh.fetch(url, init));
+  assert.ok((await collect('sam--ple', { fetch, now, sleep })).since);
+});
+
+test('accepts a list a hair short of GitHub\'s total', async () => {
+  assert.equal((await run(github({ commits: many(199), commitTotal: 200 }))).commits.length, 199);
+});
+
 test('refuses to make a poster from commit results GitHub calls incomplete', async () => {
   await assert.rejects(run(github({ commits: many(3), incomplete: (kind) => kind === 'commits' })), /partial list/i);
 });
@@ -101,7 +119,7 @@ test('refuses a list that is shorter than GitHub says it is', async () => {
 
 test('refuses to guess when one day holds more than GitHub will list', async () => {
   const commits = Array.from({ length: 1500 }, (_, i) => commit(i, `2026-11-03T${String(i % 24).padStart(2, '0')}:00:00+02:00`));
-  await assert.rejects(run(github({ commits })), /one day/i);
+  await assert.rejects(run(github({ commits })), /single day/i);
 });
 
 test('a broken token or connection never shows the token', async () => {

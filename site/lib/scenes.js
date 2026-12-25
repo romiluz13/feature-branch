@@ -116,17 +116,20 @@ function disaster(f, r) {
   const wave = soften(raw, 10), top = Math.max(...wave), peak = wave.indexOf(top);
   const h = wave.map((v) => (v / top) ** 1.25);
   const side = peak > 52 ? -1 : 1;
+  // An early or late peak would stand off the sheet, so the whole wave slides until its base is in view.
+  const base = (peak / 103) * 1300 - 150, slide = Math.max(190, Math.min(810, base)) - base;
   const layers = 26, tones = ['#f3ead2', '#9fc4b4', '#4f9390', '#1f6a70', '#114d5a', '#0b3646', '#082737'];
   let water = '';
   for (let k = 0; k < layers; k++) {
     const t = k / (layers - 1), size = 610 * (1 - t) ** 1.15;
     const pts = h.map((v, i) => {
       const lift = v * size;
-      return [(i / 103) * 1300 - 150 + side * (lift / 610) ** 3 * 330 + side * k * 2, 1120 + t * 210 - lift + Math.max(0, lift / 610 - 0.66) ** 1.25 * 620 + Math.sin(i * 0.5 + k * 0.9) * (3 + 6 * t)];
+      return [(i / 103) * 1300 - 150 + slide + side * (lift / 610) ** 3 * 330 + side * k * 2, 1120 + t * 210 - lift + Math.max(0, lift / 610 - 0.66) ** 1.25 * 620 + Math.sin(i * 0.5 + k * 0.9) * (3 + 6 * t)];
     });
-    water += path(`${smooth(pts)}L1200 1520L-200 1520Z`, tones[Math.min(6, Math.floor(t * 9))], k % 2 ? 'stroke="#f3ead2" stroke-width="1.6" stroke-opacity=".5"' : '');
+    const sea = 1120 + t * 210;
+    water += path(`${smooth([[-320, sea], ...(slide > 0 ? [[-60, sea - 12]] : []), ...pts, ...(slide < 0 ? [[1060, sea - 12]] : []), [1320, sea]])}L1200 1520L-200 1520Z`, tones[Math.min(6, Math.floor(t * 9))], k % 2 ? 'stroke="#f3ead2" stroke-width="1.6" stroke-opacity=".5"' : '');
   }
-  const crestX = (peak / 103) * 1300 - 150 + side * 330;
+  const crestX = base + slide + side * 330;
   let foam = '';
   for (let k = 0; k < 150; k++) { const a = r() * Math.PI * 2, d = r() ** 0.6 * 150; foam += circle(crestX + side * 10 + Math.cos(a) * d * 0.95, 690 + Math.sin(a) * d * 0.55, 1.5 + r() * 7 * (1 - d / 170), '#f3ead2'); }
   const boatX = Math.max(150, Math.min(850, crestX + side * 210));
@@ -217,10 +220,11 @@ function heist(f, r) {
       '<path fill-rule="evenodd" d="M-29 -3L28 -6L18 48L-17 47ZM-9 8L10 7L7 21L-6 22Z"/>',
     ][head];
     board += `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(tilt)}) scale(${s.toFixed(2)})" fill="${color}">${bow}<path d="M-6 42L6 42L7 ${n(end)}L-5 ${n(end + 3)}Z"/><path d="M5 ${n(end - 25)}L${17 + Math.floor(r() * 8)} ${n(end - 26)}L20 ${n(end - 17)}L6 ${n(end - 16)}ZM5 ${n(end - 10)}L${15 + Math.floor(r() * 12)} ${n(end - 11)}L19 ${n(end)}L5 ${n(end + 1)}Z"/></g>`;
-    labels.push({ text: repo.name.split('/').at(-1), x, y: y + 146 * s, width: gapX - 16 });
+    const name = repo.name.split('/').at(-1);
+    labels.push({ text: name.length > 20 ? `${name.slice(0, 18)}...` : name, x, y: y + 146 * s, width: gapX - (slot >= slots - columns ? 74 : 16), dark: slot === gap - columns });
   }
   return {
-    legend: `${f.repos.length > repos.length ? 'One key for each of the busiest repositories' : 'One key for every repository'}. More commits, longer key.`,
+    legend: `${f.repos.length > repos.length ? `One key for each of the busiest ${f.ownOnly ? 'own ' : ''}repositories` : `One key for every ${f.ownOnly ? 'own ' : ''}repository`}. More commits, longer key.`,
     labels: { color: '#f7ecd0', items: labels }, defs: '',
     art: `${rect(0, 0, 1000, 1500, '#c5281f')}${path('M0 0H1000V318L0 352Z', '#0f1b2b')}${beam}${board}${path('M0 1240L1000 1214V1500H0Z', '#0f1b2b')}
       <path d="M${torch - 32} 1176h64l-10 28h-44z" fill="#f3b61f"/><path d="M${torch - 22} 1202h44v42h-44z" fill="#7fb7a8"/>`,
@@ -237,7 +241,7 @@ function arthouse(f, r) {
   let ripples = '';
   for (let i = 0; i < 46; i++) { const y = 985 + r() ** 1.5 * 260, w = 20 + r() * 150 * ((y - 940) / 200); ripples += `M${n(r() * 1000)} ${n(y)}h${n(w)}`; }
   return {
-    legend: 'Each bird is one day with a commit.',
+    legend: f.commits ? 'Each bird is one day with a commit.' : 'Each bird would be a day with a public commit.',
     defs: gradient('pale', [[0, '#c3cfcb'], [0.45, '#dfe0d2'], [0.655, '#efdcc2']]) + gradient('sea', [[0, '#a3b9b6'], [0.5, '#6f9092'], [1, '#48696f']]),
     art: `${rect(0, 0, 1000, 1500, 'url(#pale)')}${circle(716, 800, 92, '#d9573f')}${rect(0, 976, 1000, 524, 'url(#sea)')}
       <g opacity=".5">${[0, 1, 2, 3, 4, 5].map((i) => rect(716 - 86 + i * 9 + r() * 16, 986 + i * 17, 172 - i * 24, 6, '#d9573f')).join('')}</g>

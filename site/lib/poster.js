@@ -50,7 +50,7 @@ function draw(f, s, fonts, picture) {
   if (scene.labels && !picture) {
     for (const l of scene.labels.items) {
       const size = Math.min(23, 23 * (l.width / width(text, l.text, 23, 0.02)));
-      out.push(lettering(text, l.text, { x: l.x, y: l.y, size, fill: scene.labels.color, anchor: 'middle', tracking: 0.02 }));
+      out.push(lettering(text, l.text, { x: l.x, y: l.y, size, fill: l.dark ? '#0f1b2b' : scene.labels.color, anchor: 'middle', tracking: 0.02 }));
     }
   }
   out.push(billing(s.credits, fonts['six-caps'], ink.credits, look.billing));
@@ -59,6 +59,8 @@ function draw(f, s, fonts, picture) {
   if (!picture) out.push(lettering(text, scene.legend, { x: 500, y: 1444, size: Math.min(28, 28 * (880 / width(text, scene.legend, 28, 0.03))), fill: ink.credits, anchor: 'middle', tracking: 0.03 }));
   const foot = { y: 1478, size: Math.min(18, 18 * (850 / width(text, s.span + s.address, 18, 0.03))), fill: ink.credits, tracking: 0.03 };
   out.push(lettering(text, s.span, { ...foot, x: 60 }), lettering(text, s.address, { ...foot, x: 940, anchor: 'end' }));
+  const mark = 'Made with Feature Branch', room = 440 - 24 - width(text, mark, foot.size, 0.03) / 2;
+  if (Math.max(width(text, s.span, foot.size, 0.03), width(text, s.address, foot.size, 0.03)) < room) out.push(lettering(text, mark, { ...foot, x: 500, anchor: 'middle' }));
 
   const title1 = `${s.title.join(' ')}, starring ${s.star}`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" width="${WIDTH}" height="${HEIGHT}" role="img" aria-label="${escape(`${title1}. ${s.tagline}`)}"><title>${escape(title1)}</title>

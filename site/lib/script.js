@@ -75,7 +75,7 @@ const TITLES = {
     ];
   },
   arthouse: (f) => {
-    if (!f.commits) return [{ title: ['Shot Entirely', 'in\u00a0Private'], tagline: 'No public commits to show. The rest is between them and their editor.' }];
+    if (!f.commits) return [{ title: ['Shot Entirely', 'in\u00a0Private'], tagline: 'No public commits to show, which is not the same as none.' }];
     const { index, commits } = f.peakMonth;
     return [
       { title: [`${some(f.commits, 'Commit')},`.replace(' ', '\u00a0'), 'Unhurried'], tagline: `A film in ${some(f.commits, 'part')}.` },
@@ -103,11 +103,11 @@ export function script(f, { take = 0 } = {}) {
     ],
     [
       f.language && credit('written in', f.language),
-      f.commits > 0 && credit('', some(f.commits, 'public commit')),
+      f.commits > 0 && credit('', f.ownOnly ? `${some(f.commits, 'commit')} in own repositories` : some(f.commits, 'public commit')),
       f.activeDays > 0 && credit('filmed on', some(f.activeDays, 'day')),
       f.repos.length > 1 && credit('on location in', some(f.repos.length, 'repository', 'repositories')),
-      f.prsOpened > 0 && credit('', `${some(f.prsOpened, 'pull request')} opened${scope}`),
-      f.prsMerged > 0 && credit('', `${some(f.prsMerged, 'pull request')} merged${scope}`),
+      !f.ownOnly && f.prsOpened > 0 && credit('', `${some(f.prsOpened, 'pull request')} opened${scope}`),
+      !f.ownOnly && f.prsMerged > 0 && credit('', `${some(f.prsMerged, 'pull request')} merged${scope}`),
       f.streak?.days > 2 && credit('longest take', some(f.streak.days, 'day')),
       f.latest && credit('last seen at', f.latest.time),
       f.catchphrase && credit('catchphrase', `“${f.catchphrase.text}” ${some(f.catchphrase.times, 'time')}`),

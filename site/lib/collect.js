@@ -19,6 +19,7 @@ export async function collect(login, { fetch = globalThis.fetch, token, now = ne
         throw new Error('Could not reach GitHub. Check your connection, and the token if you set one.');
       }
       if (res.ok) return res.json();
+      if (res.status === 422 && path.includes('%20user%3A')) return { total_count: 0, items: [] };
       if (res.status === 404 || res.status === 422) throw new Error(`There is no GitHub account called ${login}, or its activity is hidden.`);
       if (res.status === 401) throw new Error('GitHub did not accept that token.');
       const limited = res.status === 403 || res.status === 429;
@@ -50,16 +51,19 @@ export async function collect(login, { fetch = globalThis.fetch, token, now = ne
     if (!body) throw new Error(PARTIAL);
     return body;
   };
-  // Copies in other people's mirrors can bury a year far past the cap. The person's own repositories have no such copies.
+  // Copies in other people's mirrors can bury a year far past the cap. When most recent work also sits in the
+  // person's own repositories, those hold the same commits without the copies.
   let scope = '', first = await commitPage(scope, 1, 1);
   if (first.total_count > SEARCH_CAP) {
     const own = await commitPage(` user:${login}`, 1, 1);
-    if (own.total_count >= OWN_ENOUGH) [scope, first] = [` user:${login}`, own];
+    const shas = ({ items }) => new Set(items.filter((i) => !(i.parents?.length > 1)).map((i) => i.sha));
+    const mine = shas(own), recent = [...shas(first)];
+    if (own.total_count >= OWN_ENOUGH && recent.filter((sha) => mine.has(sha)).length * 2 > recent.length) [scope, first] = [` user:${login}`, own];
   }
   const total = first.total_count, pages = Math.ceil(Math.min(total, SEARCH_CAP) / PAGE);
   const items = [...first.items];
   for (let page = 2; page <= pages; page++) items.push(...(await commitPage(scope, page, pages)).items);
-  if (items.length < Math.min(total, SEARCH_CAP)) throw new Error(PARTIAL);
+  if (items.length < Math.min(total, SEARCH_CAP) * 0.98) throw new Error(PARTIAL);
 
   const copies = new Map();
   for (const item of items) {
@@ -83,7 +87,7 @@ export async function collect(login, { fetch = globalThis.fetch, token, now = ne
   if (total > SEARCH_CAP && commits.length) {
     const oldest = commits[0].at.slice(0, 10);
     const whole = commits.filter((c) => c.at.slice(0, 10) > oldest);
-    if (!whole.length) throw new Error('GitHub lists only the latest 1,000 commits, and this account has more than that in one day, so the rest cannot be counted.');
+    if (!whole.length) throw new Error('GitHub lists only the latest 1,000 results, and commits or copies from a single day fill them all, so the rest of the year cannot be counted.');
     commits = whole;
     since = commits[0].at.slice(0, 10);
   }

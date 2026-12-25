@@ -62,7 +62,7 @@ async function show(next) {
   void img.offsetWidth;
   img.classList.add('arrive');
   document.body.dataset.room = poster.genre;
-  $('caption').textContent = `${year.invented ? 'An invented account. Yours will look different.' : `Made from public activity on github.com/${year.login}.`} ${poster.legend}`;
+  $('caption').textContent = `${year.invented ? 'An invented account. Yours will look different.' : `Made from public activity on github.com/${year.login}.${year.since || year.ownOnly ? ` ${poster.span}.` : ''}`} ${poster.legend}`;
   $('retitle').hidden = poster.takes < 2;
   $('actions').hidden = false;
   document.querySelectorAll('#strip button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sample === year.login)));
@@ -91,9 +91,9 @@ $('save').addEventListener('click', () => {
 });
 
 $('copy').addEventListener('click', async () => {
-  const { title, tagline, legend } = current.poster;
+  const { title, tagline, legend, span } = current.poster;
   try {
-    await navigator.clipboard.writeText(`My 2026 on GitHub was a movie: “${title.join(' ')}”. ${tagline} ${legend}`.trim());
+    await navigator.clipboard.writeText(`My 2026 on GitHub was a movie: “${title.join(' ')}”. ${tagline} ${legend}${year.since || year.ownOnly ? ` ${span}.` : ''}`.trim());
     $('copy').textContent = 'Copied';
   } catch {
     $('copy').textContent = 'Copying is blocked here';

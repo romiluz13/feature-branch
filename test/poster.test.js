@@ -113,12 +113,17 @@ test('a painted picture replaces the house art, and the lettering stays the same
 test('the bottom line never overlaps, even with a long date range and username', async () => {
   const y = { ...samples.find((s) => s.login.startsWith('dot')), since: '2026-01-02', ownOnly: true, login: 'a'.repeat(39) };
   const { svg } = await makePoster(y, { fonts });
-  const spans = [...svg.matchAll(/data-text="([^"]*)" fill="[^"]*" d="([^"]*)"/g)].slice(-2).map(([, text, d]) => {
+  const spans = [...svg.matchAll(/data-text="([^"]*)" fill="[^"]*" d="([^"]*)"/g)].slice(-3).map(([, text, d]) => {
     const starts = [...d.matchAll(/M(-?[\d.]+)/g)].map((m) => Number(m[1]));
     return { text, from: Math.min(...starts), to: Math.max(...starts) };
   }).sort((a, b) => a.from - b.from);
   assert.match(spans[0].text, /^Own repositories/);
-  assert.ok(spans[0].to + 8 < spans[1].from, JSON.stringify(spans.map(({ from, to }) => [from, to])));
+  assert.deepEqual(spans.map((s) => s.text.slice(0, 4)), ['Own ', 'Made', 'gith']);
+  assert.ok(spans[0].to + 8 < spans[1].from && spans[1].to + 8 < spans[2].from, JSON.stringify(spans.map(({ from, to }) => [from, to])));
+});
+
+test('a poster says what made it', async () => {
+  assert.ok(lettered((await makePoster(samples[0], { fonts })).svg).includes('Made with Feature Branch'));
 });
 
 test('extreme accounts still fit on the sheet', async () => {
