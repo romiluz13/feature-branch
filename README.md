@@ -8,14 +8,13 @@
 
 <p align="center">
   <a href="https://github.com/romiluz13/feature-branch/actions/workflows/test.yml"><img src="https://github.com/romiluz13/feature-branch/actions/workflows/test.yml/badge.svg" alt="tests"></a>
-  <a href="https://www.npmjs.com/package/feature-branch"><img src="https://img.shields.io/npm/v/feature-branch" alt="npm version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="MIT licence"></a>
 </p>
 
 <p align="center"><b><a href="https://romiluz13.github.io/feature-branch/">Make yours in the browser</a></b>, or:</p>
 
 ```sh
-npx feature-branch your-username
+npx github:romiluz13/feature-branch your-username
 ```
 
 ## The story
@@ -53,15 +52,15 @@ A quiet year gets a poster as good as a loud one. See all seven [in the gallery]
 **From the terminal**, with [Node.js](https://nodejs.org) 20 or newer:
 
 ```sh
-npx feature-branch your-username
+npx github:romiluz13/feature-branch your-username
 ```
 
-This saves `your-username-2026.png`, 1600 by 2400 pixels, in the folder you are in. To keep the command around, run `npm install -g feature-branch`.
+This saves `your-username-2026.png`, 1600 by 2400 pixels, in the folder you are in. To keep the command around, run `npm install -g github:romiluz13/feature-branch`.
 
 **Just looking?** This one needs no account and no network once it is installed:
 
 ```console
-$ npx feature-branch --sample ines--nightjar
+$ npx github:romiluz13/feature-branch --sample ines--nightjar
 The 4:57 Commit
 Tuesday, 28 July. lamplighter. It could have waited.
 Saved ines--nightjar-2026.png
@@ -99,7 +98,7 @@ There is no build step: the command and [the page](site) run the same modules in
 The art is drawn by code, so it is free and the same every time. If you would rather have it painted, bring your own Google Gemini key:
 
 ```sh
-GEMINI_API_KEY=... npx feature-branch your-username --art gemini
+GEMINI_API_KEY=... npx github:romiluz13/feature-branch your-username --art gemini
 ```
 
 One poster is one paid image, about 5 US cents at [Google's listed price](https://ai.google.dev/gemini-api/docs/pricing). Google gets a description of the scene, which never includes your name, username, repositories or messages. The key goes only to Google and is never saved.
