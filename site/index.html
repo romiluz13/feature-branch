@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature Branch: your 2026 on GitHub as a movie poster</title>
+<meta name="description" content="Type a GitHub username and get a movie poster of that year. Real numbers, drawn from public commits.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-room="noir">
+<main>
+  <section class="stage">
+    <div class="pitch">
+      <p class="brand"><img src="icon.svg" alt="" width="34" height="34">Feature Branch</p>
+      <h1><span>Your 2026 on GitHub was a movie.</span> <span>Here is the poster.</span></h1>
+      <form id="maker" novalidate>
+        <label for="login">GitHub username</label>
+        <div class="field">
+          <input id="login" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" aria-describedby="status">
+          <button id="make">Make the poster</button>
+        </div>
+        <p id="status" role="status">Free, no sign-in. It reads public activity only.</p>
+        <details>
+          <summary>Busy account? Add a GitHub token</summary>
+          <label for="token">GitHub token, optional</label>
+          <input id="token" type="password" autocomplete="off">
+          <p>Without one, GitHub allows about ten searches a minute, so 1,000 commits can take a couple of minutes. A token with no permissions is enough. It stays in this tab and goes only to GitHub.</p>
+        </details>
+      </form>
+    </div>
+    <div class="screen">
+      <div class="frame"><img id="poster" src="posters/ines--nightjar.jpg" width="1000" height="1500" alt="The 4:57 Commit, starring Ines Nightjar: a rainy night skyline where every lit window is one commit."></div>
+      <p id="caption">An invented account. Yours will look different.</p>
+      <div id="actions" hidden>
+        <button id="save">Save PNG</button>
+        <button id="retitle" class="quiet">Another title</button>
+        <button id="copy" class="quiet">Copy a caption</button>
+        <details>
+          <summary>Have an image model paint it</summary>
+          <label for="key">Your Google Gemini API key</label>
+          <div class="field"><input id="key" type="password" autocomplete="off"><button id="paint">Paint it</button></div>
+          <p>One picture costs you about 5 US cents at <a href="https://ai.google.dev/gemini-api/docs/pricing">Google’s listed price</a>. The key stays in this tab and goes only to Google. Google gets our description of the scene, never your name, username or repositories. The lettering and numbers stay ours.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="showing">
+    <h2 id="showing">What kind of film was it?</h2>
+    <p class="lede">One fact about the year picks the genre, and the year itself is the scenery. These seven people are invented. Choose one to see it large.</p>
+    <ul id="strip">
+      <li><button data-sample="ines--nightjar"><img src="posters/ines--nightjar.jpg" alt="The 4:57 Commit" width="1000" height="1500" loading="lazy"><b>Noir</b><span>At least a fifth of the commits came between midnight and five. Every lit window is one commit.</span></button></li>
+      <li><button data-sample="walt--ferrous"><img src="posters/walt--ferrous.jpg" alt="One Repo Town" width="1000" height="1500" loading="lazy"><b>Western</b><span>One repository took most of the year. The mesas are the weeks.</span></button></li>
+      <li><button data-sample="june--tidewater"><img src="posters/june--tidewater.jpg" alt="October Was Load-Bearing" width="1000" height="1500" loading="lazy"><b>Disaster</b><span>One month held over a third of it. The wave peaks when they did.</span></button></li>
+      <li><button data-sample="juno--perigee"><img src="posters/juno--perigee.jpg" alt="Day 158, Still Green" width="1000" height="1500" loading="lazy"><b>Space</b><span>Two weeks or more without missing a day. Each ray is one week.</span></button></li>
+      <li><button data-sample="dot--saturday"><img src="posters/dot--saturday.jpg" alt="The Long Way to Monday" width="1000" height="1500" loading="lazy"><b>Road movie</b><span>Weekends did the work. The road has a lane for each weekday.</span></button></li>
+      <li><button data-sample="basil--threadgold"><img src="posters/basil--threadgold.jpg" alt="The 19 Repo Job" width="1000" height="1500" loading="lazy"><b>Heist</b><span>Ten or more repositories. Each key on the board is one of them.</span></button></li>
+      <li><button data-sample="wren--little"><img src="posters/wren--little.jpg" alt="23 Commits, Unhurried" width="1000" height="1500" loading="lazy"><b>Art house</b><span>Thirty commits or fewer. Each bird is one day with a commit.</span></button></li>
+    </ul>
+  </section>
+
+  <section class="notes">
+    <div>
+      <h2>The small print is true</h2>
+      <p>Every number on a poster is counted from what GitHub’s public search returns for the account. Copies of the same commit in other people’s mirrors count once. Merge commits are left out. If GitHub sends only part of a list, you get an error, not a guess.</p>
+      <p>GitHub search shows at most 1,000 commits. If there are more, the poster covers the most recent ones and prints the date it starts from. Private work is not visible to us, so it is not counted.</p>
+    </div>
+    <div>
+      <h2>Run it yourself</h2>
+      <p>This page has no server behind it: your browser talks to GitHub directly. The same code runs as a command, with an included sample so you can try it offline.</p>
+      <pre><code>node bin/feature-branch.js --sample ines--nightjar
+node bin/feature-branch.js your-username</code></pre>
+    </div>
+  </section>
+</main>
+<footer><p>Feature Branch is independent and not affiliated with GitHub or Google.</p></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

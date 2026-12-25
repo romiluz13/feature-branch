@@ -1,0 +1,81 @@
+@font-face { font-family: "League Gothic"; src: url(fonts/league-gothic.woff) format("woff"); font-display: swap; }
+@font-face { font-family: Schibsted; src: url(fonts/schibsted-400.woff) format("woff"); font-weight: 400; font-display: swap; }
+@font-face { font-family: Schibsted; src: url(fonts/schibsted-700.woff) format("woff"); font-weight: 700; font-display: swap; }
+
+/* The room takes its light from the poster on the wall. */
+body { --wall: #1d3a4a; --floor: #12242f; --light: #ffe0a0; --text: #eef1ec; --on-light: #12242f; }
+[data-room="western"] { --wall: #8c2a18; --floor: #4a0f14; --light: #fbe0a4; --text: #fff3dd; --on-light: #4a0f14; }
+[data-room="disaster"] { --wall: #0f4552; --floor: #061d2a; --light: #ffc27a; --text: #f3ead2; --on-light: #061d2a; }
+[data-room="space"] { --wall: #371a72; --floor: #160c42; --light: #ffcf96; --text: #fff0dc; --on-light: #160c42; }
+[data-room="road"] { --wall: #7a2b3d; --floor: #3d1022; --light: #f9cf6b; --text: #fdf1d6; --on-light: #3d1022; }
+[data-room="heist"] { --wall: #a11f19; --floor: #0f1b2b; --light: #f9c544; --text: #fdf3da; --on-light: #0f1b2b; }
+[data-room="arthouse"] { --wall: #d3dad2; --floor: #48696f; --light: #22343c; --text: #22343c; --on-light: #eef0e6; }
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font: 400 1.0625rem/1.55 Schibsted, sans-serif; color: var(--text); background: var(--wall); transition: background-color .7s, color .7s; }
+main > section { max-width: 76rem; margin: 0 auto; padding: 0 clamp(1.25rem, 5vw, 3.5rem); }
+
+.stage { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 5.5rem); align-items: start; padding-top: clamp(1.5rem, 4vw, 3rem) !important; }
+.pitch { position: sticky; top: 2.5rem; }
+.brand { display: flex; align-items: center; gap: .6rem; margin: 0 0 clamp(2rem, 9vh, 6rem); font-weight: 700; }
+h1, h2 { font-family: "League Gothic", Impact, sans-serif; font-weight: 400; text-wrap: balance; margin: 0; letter-spacing: .005em; }
+h1 { font-size: clamp(3.1rem, 6.8vw, 5.7rem); line-height: .95; color: var(--light); transition: color .7s; }
+h1 span { display: block; }
+h1 span + span { margin-top: .18em; }
+h2 { font-size: clamp(2.2rem, 4vw, 3.2rem); line-height: 1; color: var(--light); }
+p { margin: 0; }
+a { color: inherit; }
+
+form { margin-top: 2.2rem; max-width: 31rem; }
+label { display: block; font-weight: 700; margin-bottom: .4rem; }
+.field { display: flex; gap: .6rem; }
+input { flex: 1; min-width: 0; width: 100%; font: inherit; color: var(--text); background: transparent; border: 2px solid currentColor; border-radius: 4px; padding: .7rem .85rem; min-height: 3rem; }
+button { font: inherit; cursor: pointer; }
+.field button, #actions > button { flex: none; font-weight: 700; min-height: 3rem; padding: .6rem 1.15rem; border-radius: 4px; border: 2px solid var(--light); background: var(--light); color: var(--on-light); }
+#actions > button.quiet { background: transparent; color: var(--text); border-color: currentColor; }
+button:disabled { opacity: .55; cursor: progress; }
+:focus-visible { outline: 3px solid var(--light); outline-offset: 3px; }
+#status { margin-top: .8rem; min-height: 3.1em; }
+#status[data-kind="error"] { font-weight: 700; padding-left: .8rem; border-left: 5px solid var(--light); }
+summary { cursor: pointer; padding: .5rem 0; text-decoration: underline; text-underline-offset: .25em; }
+details label { margin-top: .5rem; }
+details p { margin-top: .7rem; font-size: .95rem; max-width: 34rem; }
+
+.screen { width: min(100%, calc((100vh - 8rem) / 1.5)); min-width: min(100%, 24rem); justify-self: center; }
+.frame { aspect-ratio: 2 / 3; background: var(--floor); box-shadow: 0 1.6rem 3.5rem -1rem rgb(0 0 0 / .6); }
+.frame img { display: block; width: 100%; height: 100%; }
+.frame img.arrive { animation: unroll .7s cubic-bezier(.2, .7, .2, 1); }
+@keyframes unroll { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+#caption { margin-top: .9rem; }
+#actions { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .6rem; }
+#actions[hidden] { display: none; }
+#actions details { flex-basis: 100%; }
+
+section[aria-labelledby="showing"] { margin-top: clamp(4rem, 10vw, 8rem) !important; }
+.lede { max-width: 38rem; margin-top: .9rem; }
+#strip { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(12, 1fr); gap: 2.2rem 1.4rem; }
+#strip li { grid-column: span 3; }
+#strip li:nth-child(n + 5) { grid-column: span 4; }
+#strip button { display: block; width: 100%; text-align: left; padding: 0; border: 0; background: none; color: inherit; }
+#strip img { display: block; width: 100%; height: auto; margin-bottom: .8rem; }
+#strip b { display: block; font: 400 1.7rem/1.1 "League Gothic", Impact, sans-serif; color: var(--light); }
+#strip span { display: block; margin-top: .25rem; font-size: .98rem; line-height: 1.45; }
+#strip button[aria-pressed="true"] img { outline: 4px solid var(--light); outline-offset: 5px; }
+
+.notes { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 5.5rem); margin-top: clamp(4rem, 10vw, 7rem) !important; padding-bottom: clamp(3rem, 8vw, 6rem) !important; }
+.notes p { margin-top: 1rem; }
+pre { margin: 1.2rem 0 0; padding: 1rem 1.1rem; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--floor); color: #fdf3da; border-radius: 4px; font-size: .9rem; }
+footer { background: var(--floor); color: #f4f1e6; transition: background-color .7s; }
+footer p { max-width: 76rem; margin: 0 auto; padding: 1.4rem clamp(1.25rem, 5vw, 3.5rem); font-size: .95rem; }
+
+@media (max-width: 56rem) {
+  .stage, .notes { grid-template-columns: minmax(0, 1fr); }
+  .pitch { position: static; }
+  .brand { margin-bottom: 1.6rem; }
+  .screen { width: 100%; }
+  #strip li, #strip li:nth-child(n + 5) { grid-column: span 6; }
+  #strip li:last-child { grid-column: 1 / -1; max-width: 20rem; }
+}
+@media (max-width: 26rem) { .field { flex-direction: column; } }
+@media (prefers-reduced-motion: reduce) { *, .frame img.arrive { animation: none; transition: none !important; } html { scroll-behavior: auto; } }

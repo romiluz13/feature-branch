@@ -1,0 +1,36 @@
+{
+  "name": "feature-branch",
+  "version": "0.1.0",
+  "description": "Your 2026 on GitHub as a movie poster",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "feature-branch": "bin/feature-branch.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=4",
+    "web": "node bin/feature-branch.js --web"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "opentype.js": "^2.0.2"
+  },
+  "devDependencies": {
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/bowlby-one": "^5.3.1",
+    "@fontsource/gloock": "^5.3.1",
+    "@fontsource/league-gothic": "^5.3.1",
+    "@fontsource/sancreek": "^5.3.1",
+    "@fontsource/schibsted-grotesk": "^5.3.1",
+    "@fontsource/shrikhand": "^5.3.1",
+    "@fontsource/six-caps": "^5.3.1",
+    "@fontsource/unbounded": "^5.3.1"
+  },
+  "files": [
+    "bin",
+    "site"
+  ]
+}
