@@ -21,13 +21,13 @@ export function facts(year) {
 
   const start = Date.parse(year.since ?? `${year.year}-01-01`);
   const span = year.since ? (Date.parse(year.through) - start) / DAY + 1 : SLICES * 7;
-  const slice = (d) => Math.max(0, Math.min(SLICES - 1, Math.floor(((Date.parse(d) - start) / DAY / span) * SLICES)));
+  const slice = (c) => Math.max(0, Math.min(SLICES - 1, Math.floor((((Date.parse(day(c)) - start) / DAY + hour(c) / 24) / span) * SLICES)));
 
   const months = Array(12).fill(0), weekdays = Array(7).fill(0), shape = Array(SLICES).fill(0);
   for (const c of commits) {
     months[Number(c.at.slice(5, 7)) - 1]++;
     weekdays[weekdayOf(day(c))]++;
-    shape[slice(day(c))]++;
+    shape[slice(c)]++;
   }
 
   const days = [...new Set(commits.map(day))].sort();
@@ -48,7 +48,7 @@ export function facts(year) {
   const last = night.reduce((a, c) => (!a || clock(c) > clock(a) ? c : a), null);
 
   return {
-    login: year.login, name: year.name, year: year.year, since: year.since, through: year.through,
+    login: year.login, name: year.name, year: year.year, since: year.since, ownOnly: Boolean(year.ownOnly), through: year.through,
     commits: commits.length, prsOpened: year.prsOpened, prsMerged: year.prsMerged,
     language: repos.map((r) => languageOf.get(r.name)).find(Boolean) ?? null,
     repos, days, activeDays: days.length, streak, months, weekdays, shape,

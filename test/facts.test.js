@@ -44,3 +44,9 @@ test('a cut-off year spreads its own window over the 52 slices', () => {
   assert.equal(f.shape[0], 1);
   assert.equal(f.shape[51], 1);
 });
+
+test('a window of a few days fills the slices by hour, one place per commit', () => {
+  const f = facts(year([['2026-12-24T01:00:00+00:00'], ['2026-12-24T13:00:00+00:00'], ['2026-12-25T23:00:00+00:00']], { since: '2026-12-24' }));
+  assert.equal(f.shape.filter(Boolean).length, 3);
+  assert.equal(f.shape.reduce((a, b) => a + b), 3);
+});

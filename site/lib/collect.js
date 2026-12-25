@@ -2,6 +2,7 @@ const API = 'https://api.github.com';
 const YEAR = 2026;
 const SEARCH_CAP = 1000;
 const PAGE = 100;
+const OWN_ENOUGH = 100;
 
 export async function collect(login, { fetch = globalThis.fetch, token, now = new Date(), sleep = wait, onWait = () => {}, onPage = () => {} } = {}) {
   login = String(login).trim().replace(/^@/, '');
@@ -36,17 +37,22 @@ export async function collect(login, { fetch = globalThis.fetch, token, now = ne
   const profile = await get(`/users/${login}`);
   const repos = await get(`/users/${login}/repos?per_page=${PAGE}&sort=pushed`);
 
-  const query = encodeURIComponent(`author:${login} author-date:${YEAR - 1}-12-31..${YEAR + 1}-01-01`);
-  const items = [];
-  let total = 1;
-  for (let page = 1; (page - 1) * PAGE < Math.min(total, SEARCH_CAP); page++) {
-    onPage(page, Math.ceil(Math.min(total, SEARCH_CAP) / PAGE));
+  const commitPage = async (scope, page, pages) => {
+    onPage(page, pages);
+    const query = encodeURIComponent(`author:${login}${scope} author-date:${YEAR - 1}-12-31..${YEAR + 1}-01-01`);
     const body = await search(`commits?q=${query}&sort=author-date&order=desc&per_page=${PAGE}&page=${page}`);
     if (!body) throw new Error('GitHub only returned a partial list of commits. A poster from that would carry wrong numbers, so there is none. Try again in a few minutes.');
-    total = body.total_count;
-    items.push(...body.items);
-    if (!body.items.length) break;
+    return body;
+  };
+  // Copies in other people's mirrors can bury a year far past the cap. The person's own repositories have no such copies.
+  let scope = '', first = await commitPage(scope, 1, 1);
+  if (first.total_count > SEARCH_CAP) {
+    const own = await commitPage(` user:${login}`, 1, 1);
+    if (own.total_count >= OWN_ENOUGH) [scope, first] = [` user:${login}`, own];
   }
+  const total = first.total_count, pages = Math.ceil(Math.min(total, SEARCH_CAP) / PAGE);
+  const items = [...first.items];
+  for (let page = 2; page <= pages; page++) items.push(...(await commitPage(scope, page, pages)).items);
 
   const copies = new Map();
   for (const item of items) {
@@ -81,6 +87,7 @@ export async function collect(login, { fetch = globalThis.fetch, token, now = ne
     name: profile.name,
     year: YEAR,
     since,
+    ownOnly: scope !== '',
     through: today < `${YEAR}-12-31` ? today : `${YEAR}-12-31`,
     prsOpened: await prs('created'),
     prsMerged: await prs('merged'),

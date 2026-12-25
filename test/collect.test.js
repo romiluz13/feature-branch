@@ -40,6 +40,18 @@ test('above 1000 results it covers whole days since a stated date, never GitHub\
   assert.equal(year.commits.length, commits.filter((c) => c.at.slice(0, 10) >= year.since).length);
 });
 
+test('when mirrors push a year past 1000 results, it reads the whole year of the person\'s own repositories', async () => {
+  const year = await run(github({ commits: many(300), commitTotal: 1938675 }));
+  assert.deepEqual([year.commits.length, year.ownOnly, year.since], [300, true, null]);
+});
+
+test('keeps the recent window for someone who works mostly in other people\'s repositories', async () => {
+  const commits = many(1500, Date.UTC(2026, 3, 1, 12)).map((c) => ({ ...c, repo: 'bigco/monolith' }));
+  const year = await run(github({ commits }));
+  assert.equal(year.ownOnly, false);
+  assert.ok(year.since);
+});
+
 test('refuses to make a poster from commit results GitHub calls incomplete', async () => {
   await assert.rejects(run(github({ commits: many(3), incomplete: (kind) => kind === 'commits' })), /partial list/i);
 });

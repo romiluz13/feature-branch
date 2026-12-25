@@ -62,7 +62,7 @@ async function show(next) {
   void img.offsetWidth;
   img.classList.add('arrive');
   document.body.dataset.room = poster.genre;
-  $('caption').textContent = year.invented ? 'An invented account. Yours will look different.' : `Made from public activity on github.com/${year.login}.`;
+  $('caption').textContent = `${year.invented ? 'An invented account. Yours will look different.' : `Made from public activity on github.com/${year.login}.`} ${poster.legend}`;
   $('retitle').hidden = poster.takes < 2;
   $('actions').hidden = false;
   document.querySelectorAll('#strip button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sample === year.login)));
@@ -91,9 +91,9 @@ $('save').addEventListener('click', () => {
 });
 
 $('copy').addEventListener('click', async () => {
-  const { title, tagline } = current.poster;
+  const { title, tagline, legend } = current.poster;
   try {
-    await navigator.clipboard.writeText(`My 2026 on GitHub was a movie: “${title.join(' ')}”. ${tagline}`);
+    await navigator.clipboard.writeText(`My 2026 on GitHub was a movie: “${title.join(' ')}”. ${tagline} ${legend}`.trim());
     $('copy').textContent = 'Copied';
   } catch {
     $('copy').textContent = 'Copying is blocked here';
@@ -113,6 +113,7 @@ $('paint').addEventListener('click', () => job(async () => {
 }));
 
 document.querySelectorAll('#strip button').forEach((button) => button.addEventListener('click', () => job(async () => {
+  say('Free, no sign-in. It reads public activity only.');
   await show({ year: await (await read(`samples/${button.dataset.sample}.json`)).json(), take: 0, picture: null });
   document.querySelector('.stage').scrollIntoView();
 })));

@@ -18,10 +18,12 @@ export function github({ user = {}, repos = [], commits = [], commitTotal, prs =
     const q = u.searchParams.get('q');
     if (u.pathname === '/search/commits') {
       const [, from, to] = q.match(/author-date:(\S+?)\.\.(\S+)/);
-      const hits = commits.filter((c) => c.at.slice(0, 10) >= from && c.at.slice(0, 10) <= to).sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 1000);
+      const own = q.match(/user:(\S+)/)?.[1];
+      const hits = commits.filter((c) => (!own || c.repo.startsWith(`${own}/`)) && c.at.slice(0, 10) >= from && c.at.slice(0, 10) <= to).sort((a, b) => (a.at < b.at ? 1 : -1));
+      const found = hits.splice(1000).length + hits.length;
       const per = Number(u.searchParams.get('per_page')), page = Number(u.searchParams.get('page') ?? 1);
       return reply(200, {
-        total_count: commitTotal ?? hits.length,
+        total_count: own ? found : commitTotal ?? found,
         incomplete_results: incomplete('commits', calls.length),
         items: hits.slice((page - 1) * per, page * per).map((c) => ({ sha: c.sha, parents: Array(c.parents ?? 1).fill({}), commit: { author: { date: c.at }, message: c.message ?? 'x' }, repository: { full_name: c.repo, private: false } })),
       });

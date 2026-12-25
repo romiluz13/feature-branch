@@ -58,7 +58,7 @@ const TITLES = {
     return [
       { title: [`Day\u00a0${days},`, 'Still\u00a0Green'], tagline: `${date(from)} to ${date(to)}. A commit every day.` },
       { title: [`${days}\u00a0Days`, 'Without', 'Touching\u00a0Down'], tagline: `${date(from)} to ${date(to)}. A commit every day.` },
-      back < f.through && { title: ['Re-entry', 'Was a', weekday(back)], tagline: `After ${days} straight days, one without a commit.` },
+      back < f.through && !f.ownOnly && { title: ['Re-entry', 'Was a', weekday(back)], tagline: `After ${days} straight days, one without a public commit.` },
     ];
   },
   road: (f) => [
@@ -94,6 +94,7 @@ export function script(f, { take = 0 } = {}) {
   const star = f.name?.trim() || f.login;
   const cast = f.repos.slice(0, 4).map((r) => short(r.name));
   const credit = (role, text) => ({ role, text });
+  const scope = f.since ? ` in ${f.year}` : '';
   const credits = [
     [
       credit('starring', star),
@@ -105,17 +106,19 @@ export function script(f, { take = 0 } = {}) {
       f.commits > 0 && credit('', some(f.commits, 'public commit')),
       f.activeDays > 0 && credit('filmed on', some(f.activeDays, 'day')),
       f.repos.length > 1 && credit('on location in', some(f.repos.length, 'repository', 'repositories')),
-      f.prsOpened > 0 && credit('', `${some(f.prsOpened, 'pull request')} opened`),
-      f.prsMerged > 0 && credit('', `${some(f.prsMerged, 'pull request')} merged`),
+      f.prsOpened > 0 && credit('', `${some(f.prsOpened, 'pull request')} opened${scope}`),
+      f.prsMerged > 0 && credit('', `${some(f.prsMerged, 'pull request')} merged${scope}`),
       f.streak?.days > 2 && credit('longest take', some(f.streak.days, 'day')),
       f.latest && credit('last seen at', f.latest.time),
       f.catchphrase && credit('catchphrase', `“${f.catchphrase.text}” ${some(f.catchphrase.times, 'time')}`),
     ],
   ].map((group) => group.filter(Boolean));
 
+  const span = f.since ? `Since ${date(f.since)}, through ${date(f.through)} ${f.year}` : f.through.endsWith('12-31') ? `The whole of ${f.year}` : `${f.year}, through ${date(f.through)}`;
+
   return {
     genre, takes: titles.length, title: title.map((l) => l.replaceAll('\u00a0', ' ')), words: title.join(' ').split(' '), tagline, star, credits,
-    span: f.since ? `Since ${date(f.since)}, through ${date(f.through)} 2026` : f.through === '2026-12-31' ? 'The whole of 2026' : `2026, through ${date(f.through)}`,
+    span: f.ownOnly ? `Own repositories. ${span}` : span,
     address: `github.com/${f.login}`,
   };
 }

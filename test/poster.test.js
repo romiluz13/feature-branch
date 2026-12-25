@@ -26,7 +26,7 @@ function truths(y) {
 
   let run = [];
   for (const d of unique) { const r = [d]; while (unique.includes(addDays(r.at(-1), 1))) r.push(addDays(r.at(-1), 1)); if (r.length > run.length) run = r; }
-  add(c1(run.length, 'day'), `day ${run.length},`, `day ${run.length}, still green`, `${run.length} days`, `${run.length} days without`, `${say(run[0])} to ${say(run.at(-1))}. a commit every day.`, `after ${run.length} straight days, one without a commit.`);
+  add(c1(run.length, 'day'), `day ${run.length},`, `day ${run.length}, still green`, `${run.length} days`, `${run.length} days without`, `${say(run[0])} to ${say(run.at(-1))}. a commit every day.`, `after ${run.length} straight days, one without a public commit.`);
 
   const perRepo = {};
   for (const x of c) perRepo[x.repo.split('/')[1]] = (perRepo[x.repo.split('/')[1]] ?? 0) + 1;
@@ -90,6 +90,17 @@ test('a painted picture replaces the house art, and the lettering stays the same
   assert.match(painted.svg, /<image href="data:image\/png;base64,/);
   const numbers = (svg) => lettered(svg).filter((t) => /\d/.test(t)).sort();
   assert.deepEqual(numbers(painted.svg), numbers(house.svg));
+});
+
+test('the bottom line never overlaps, even with a long date range and username', async () => {
+  const y = { ...samples.find((s) => s.login.startsWith('dot')), since: '2026-01-02', ownOnly: true, login: 'a'.repeat(39) };
+  const { svg } = await makePoster(y, { fonts });
+  const spans = [...svg.matchAll(/data-text="([^"]*)" fill="[^"]*" d="([^"]*)"/g)].slice(-2).map(([, text, d]) => {
+    const starts = [...d.matchAll(/M(-?[\d.]+)/g)].map((m) => Number(m[1]));
+    return { text, from: Math.min(...starts), to: Math.max(...starts) };
+  }).sort((a, b) => a.from - b.from);
+  assert.match(spans[0].text, /^Own repositories/);
+  assert.ok(spans[0].to + 8 < spans[1].from, JSON.stringify(spans.map(({ from, to }) => [from, to])));
 });
 
 test('extreme accounts still fit on the sheet', async () => {

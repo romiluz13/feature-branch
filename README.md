@@ -46,7 +46,7 @@ If none is true, a looser version of noir, road movie, heist or western is used.
 
 - Commits are the public ones GitHub's [commit search](https://docs.github.com/en/rest/search/search#search-commits) finds for the account. The same commit in several mirrors counts once. Merge commits are left out.
 - Hours and weekdays use the time zone written in each commit. If most commits carry none, the poster says nothing about hours.
-- GitHub search returns at most 1,000 results. Above that, the poster covers the most recent ones and prints the date it starts from.
+- GitHub search returns at most 1,000 results. Above that, the poster uses the account's own repositories if it has 100 or more commits there, and says "Own repositories". If that is still over 1,000, or there are too few, it covers the most recent commits and prints the date it starts from. Pull request totals always cover all of 2026.
 - If GitHub says its commit list is incomplete, you get an error instead of a poster. An incomplete pull request count is left off.
 - Pull requests merged in 2026 can include ones opened earlier.
 - The catchphrase comes from our fixed list of common messages ("wip", "fix", "oops"). No other message text is kept.

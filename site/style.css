@@ -75,7 +75,6 @@ footer p { max-width: 76rem; margin: 0 auto; padding: 1.4rem clamp(1.25rem, 5vw,
   .brand { margin-bottom: 1.6rem; }
   .screen { width: 100%; }
   #strip li, #strip li:nth-child(n + 5) { grid-column: span 6; }
-  #strip li:last-child { grid-column: 1 / -1; max-width: 20rem; }
 }
 @media (max-width: 26rem) { .field { flex-direction: column; } }
 @media (prefers-reduced-motion: reduce) { *, .frame img.arrive { animation: none; transition: none !important; } html { scroll-behavior: auto; } }
