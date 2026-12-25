@@ -67,9 +67,10 @@ export async function collect(login, { fetch = globalThis.fetch, token, now = ne
     const total = first.total_count, listed = Math.min(total, SEARCH_CAP), pages = Math.ceil(listed / PAGE);
     const items = [...first.items];
     for (let page = 2; page <= pages; page++) items.push(...(await commitPage(scope, page, pages)).items);
-    if (items.length < listed - Math.max(1, listed * 0.02)) throw new Error(PARTIAL);
+    if ((listed && !items.length) || items.length < listed - Math.max(1, listed * 0.02)) throw new Error(PARTIAL);
     const commits = distinct(items, login, now);
-    if (total <= SEARCH_CAP || !commits.length) return { commits, since: null };
+    if (total <= SEARCH_CAP) return { commits, since: null };
+    if (!commits.length) return null;
     // The oldest day of a cut-off list may be cut in half, so the window starts on the day after it.
     const oldest = commits[0].at.slice(0, 10);
     const whole = commits.filter((c) => c.at.slice(0, 10) > oldest);
@@ -77,8 +78,11 @@ export async function collect(login, { fetch = globalThis.fetch, token, now = ne
   };
   const inOwn = () => read(` user:${login}`, own);
   let ownOnly = ownFirst, found = ownFirst ? await inOwn() : await read('', everywhere);
-  if (!found && own && !ownFirst) [ownOnly, found] = [true, await inOwn()];
-  if (!found) throw new Error('GitHub lists only the latest 1,000 results, and commits or copies from a single day fill them all, so the rest of the year cannot be counted.');
+  if (own && !ownFirst && !(found?.commits.length >= OWN_ENOUGH)) {
+    const mine = await inOwn();
+    if (mine && mine.commits.length > (found?.commits.length ?? 0)) [ownOnly, found] = [true, mine];
+  }
+  if (!found) throw new Error('GitHub lists only the latest 1,000 results, and for this account they are filled by a single day, by copies or by merges, so the year cannot be counted.');
   const { commits, since } = found;
 
   const prs = async (field) => (await search(`issues?q=${encodeURIComponent(`author:${login} type:pr ${field}:${YEAR}-01-01..${YEAR}-12-31`)}&per_page=1`))?.total_count ?? null;

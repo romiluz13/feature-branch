@@ -32,8 +32,7 @@
     "web": "node bin/feature-branch.js --web"
   },
   "dependencies": {
-    "@resvg/resvg-js": "^2.6.2",
-    "opentype.js": "^2.0.2"
+    "@resvg/resvg-js": "^2.6.2"
   },
   "devDependencies": {
     "@fontsource/anton": "^5.3.1",
@@ -44,7 +43,8 @@
     "@fontsource/schibsted-grotesk": "^5.3.1",
     "@fontsource/shrikhand": "^5.3.1",
     "@fontsource/six-caps": "^5.3.1",
-    "@fontsource/unbounded": "^5.3.1"
+    "@fontsource/unbounded": "^5.3.1",
+    "opentype.js": "^2.0.2"
   },
   "files": [
     "bin",

@@ -69,6 +69,12 @@ test('checks the output folder before anything is painted', async () => {
   assert.doesNotMatch(r.stdout, /PAID/);
 });
 
+test('explains a PORT that is not a port', async () => {
+  const r = await run(['--web'], { PORT: 'abc' });
+  assert.equal(r.code, 1);
+  assert.match(r.stderr, /^PORT needs a number/);
+});
+
 test('says so when the page is already running on that port', async () => {
   const server = createServer().listen(0, '127.0.0.1');
   await new Promise((ready) => server.once('listening', ready));

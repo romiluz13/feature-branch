@@ -81,6 +81,23 @@ test('a small list may be one short', async () => {
   await assert.rejects(run(github({ commits: many(10), commitTotal: 12 })), /partial list/i);
 });
 
+test('a list filled with merges is not called a private year', async () => {
+  const merges = many(1500, Date.UTC(2026, 6, 1, 12)).map((c, i) => ({ ...c, sha: `merge${i}`, repo: 'bigco/app', parents: 2 }));
+  await assert.rejects(run(github({ commits: merges })), /cannot be counted/);
+  const year = await run(github({ commits: [...merges, ...many(300)] }));
+  assert.deepEqual([year.commits.length, year.ownOnly], [300, true]);
+});
+
+test('one newer commit elsewhere does not shrink a mirrored year to a day', async () => {
+  const copies = Array.from({ length: 1200 }, (_, i) => ({ ...commit('org', '2026-12-20T10:00:00+02:00'), repo: `mirror${i}/app` }));
+  const year = await run(github({ commits: [...many(900), ...copies, { ...commit('late', '2026-12-22T10:00:00+02:00'), repo: 'bigco/app' }] }));
+  assert.deepEqual([year.commits.length, year.ownOnly], [900, true]);
+});
+
+test('an announced commit that never arrives is an error, not an empty year', async () => {
+  await assert.rejects(run(github({ commits: [], commitTotal: 1 })), /partial list/i);
+});
+
 test('refuses to make a poster from commit results GitHub calls incomplete', async () => {
   await assert.rejects(run(github({ commits: many(3), incomplete: (kind) => kind === 'commits' })), /partial list/i);
 });

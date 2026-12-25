@@ -8,6 +8,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 
 // Hands out the files in site/ to this computer only. It logs nothing and accepts no uploads.
 export function serve(port = Number(process.env.PORT ?? 2026)) {
+  if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('PORT needs a number between 0 and 65535, such as 2027.');
   const server = createServer((req, res) => {
     let file;
     try {

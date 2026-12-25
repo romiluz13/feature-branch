@@ -79,7 +79,7 @@ A busy account can take a few minutes, because GitHub limits searches. Set `GITH
 ## Why you can believe it
 
 - **Counted twice.** The tests count the raw commits a second, separate way for 31 invented accounts and check every line on their posters that has a number in it.
-- **No guessing.** If GitHub sends an incomplete list of commits, you get an error, not a poster with wrong numbers.
+- **No guessing.** If GitHub's list of commits is [clearly incomplete](docs/how-it-counts.md#commits), you get an error, not a poster with wrong numbers.
 - **No server.** Your browser or terminal talks to GitHub directly. There is no sign-in, no tracking and nothing of ours in between.
 - **Public only.** It reads what anyone can already see. Private work stays off the poster.
 
