@@ -20,6 +20,10 @@ export function serve(port = Number(process.env.PORT ?? 2026)) {
     res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
     createReadStream(file).pipe(res);
   });
+  server.on('error', (error) => {
+    console.error(error.code === 'EADDRINUSE' ? `Port ${port} is already in use. Set PORT to another number, such as PORT=2027.` : `Could not start: ${error.code}`);
+    process.exitCode = 1;
+  });
   server.listen(port, '127.0.0.1', () => console.log(`Open http://localhost:${server.address().port}`));
   return server;
 }

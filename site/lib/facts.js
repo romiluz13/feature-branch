@@ -17,7 +17,7 @@ export function facts(year) {
   const { commits } = year;
   const day = (c) => c.at.slice(0, 10);
   const hour = (c) => Number(c.at.slice(11, 13));
-  const clock = (c) => c.at.slice(11, 16);
+  const clock = (c) => c.at.slice(11, 19);
 
   const start = Date.parse(year.since ?? `${year.year}-01-01`);
   const span = year.since ? (Date.parse(year.through) - start) / DAY + 1 : SLICES * 7;
@@ -45,18 +45,20 @@ export function facts(year) {
   const zoned = commits.filter((c) => !c.at.endsWith('Z')).length * 2 > commits.length;
   const local = commits.filter((c) => !c.at.endsWith('Z'));
   const night = local.filter((c) => hour(c) < 5);
-  const last = night.reduce((a, c) => (!a || clock(c) > clock(a) ? c : a), null);
+  const last = night.reduce((a, c) => (!a || clock(c) >= clock(a) ? c : a), null);
 
   return {
-    login: year.login, name: year.name, year: year.year, since: year.since, ownOnly: Boolean(year.ownOnly), through: year.through,
+    login: year.login, name: year.name, year: year.year, since: year.since, ownOnly: Boolean(year.ownOnly), over: Boolean(year.over), through: year.through,
     commits: commits.length, prsOpened: year.prsOpened, prsMerged: year.prsMerged,
-    language: repos.map((r) => languageOf.get(r.name)).find(Boolean) ?? null,
+    language: languageOf.get(repos[0]?.name) ?? null,
     repos, days, activeDays: days.length, streak, months, weekdays, shape,
     peakMonth: peak(months), peakWeekday: peak(weekdays),
     weekendCommits: weekdays[5] + weekdays[6],
+    weekendRepo: tally(commits.filter((c) => weekdayOf(day(c)) > 4), (c) => c.repo)[0]?.[0] ?? null,
+    saturdayWins: weekdays.every((n, i) => i === 5 || n < weekdays[5]),
     nightCommits: zoned ? night.length : null,
     noonCommits: local.length === commits.length ? local.filter((c) => hour(c) === 12).length : null,
-    latest: zoned && last ? { time: clock(last).replace(/^0/, ''), day: day(last), repo: last.repo } : null,
+    latest: zoned && last ? { time: clock(last).slice(1, 5), day: day(last), repo: last.repo } : null,
     catchphrase: phrase && phrase[1] >= 3 ? { text: phrase[0], times: phrase[1] } : null,
   };
 }

@@ -89,8 +89,35 @@ test('asks only api.github.com, and sends a token only when given one', async ()
 });
 
 test('keeps a catchphrase from our own list and throws away every other message', async () => {
-  const messages = ['Fix.', 'fix', 'password is hunter2', 'wip\n\nlong secret body'];
+  const messages = ['Fix.', 'fix', 'password is hunter2', 'wip\n\nlong secret body', 'fix: 修复登录页面', 'Fix #4521'];
   const year = await run(github({ commits: messages.map((message, i) => ({ ...commit(i, `2026-02-0${i + 1}T10:00:00+02:00`), message })) }));
-  assert.deepEqual(year.commits.map((c) => c.said), ['fix', 'fix', undefined, 'wip']);
+  assert.deepEqual(year.commits.map((c) => c.said), ['fix', 'fix', undefined, 'wip', undefined, undefined]);
   assert.doesNotMatch(JSON.stringify(year), /hunter2|secret/);
+});
+
+test('refuses a list that is shorter than GitHub says it is', async () => {
+  await assert.rejects(run(github({ commits: many(120), commitTotal: 480 })), /partial list/i);
+});
+
+test('refuses to guess when one day holds more than GitHub will list', async () => {
+  const commits = Array.from({ length: 1500 }, (_, i) => commit(i, `2026-11-03T${String(i % 24).padStart(2, '0')}:00:00+02:00`));
+  await assert.rejects(run(github({ commits })), /one day/i);
+});
+
+test('a broken token or connection never shows the token', async () => {
+  for (const fetch of [async (u, i) => { new Headers(i.headers); }, async () => { throw new TypeError('fetch failed ghp_SECRET1'); }]) {
+    await assert.rejects(collect('sam--ple', { fetch, now, sleep, token: 'ghp_SECRET1\nghp_SECRET2' }), (e) => /reach GitHub/.test(e.message) && !/ghp_/.test(e.message + e.cause));
+  }
+});
+
+test('drops commits from the future, and keeps a day that has already begun further east', async () => {
+  const commits = [commit(1, '2026-12-24T10:00:00+02:00'), commit(2, '2026-12-29T10:00:00+02:00'), commit(3, '2026-12-25T21:30:00+13:00')];
+  assert.equal((await run(github({ commits }))).commits.length, 2);
+  const late = await run(github({ commits: [commit(1, '2026-12-26T01:00:00+13:00')] }), { now: new Date('2026-12-25T13:00:00Z') });
+  assert.equal(late.through, '2026-12-26');
+});
+
+test('the year is over only when it has ended everywhere', async () => {
+  const over = async (iso) => (await run(github({ commits: many(3) }), { now: new Date(iso) })).over;
+  assert.deepEqual([await over('2026-12-31T00:05:00Z'), await over('2027-01-01T05:00:00Z'), await over('2027-01-01T12:00:00Z')], [false, false, true]);
 });

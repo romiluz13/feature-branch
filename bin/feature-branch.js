@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { accessSync, constants, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { parseArgs } from 'node:util';
 import { collect } from '../site/lib/collect.js';
 import { fake, gemini } from '../site/lib/paint.js';
@@ -37,6 +38,13 @@ async function main() {
   if (values.sample === undefined ? positionals.length !== 1 : positionals.length) throw new Error(HELP);
   const take = Number(values.take);
   if (!Number.isInteger(take) || take < 0) throw new Error('--take needs a whole number, such as 1.');
+  if (values.out !== undefined && !/\.(png|svg)$/i.test(values.out)) throw new Error('--out needs a name that ends in .png or .svg.');
+  const folder = dirname(values.out ?? '.');
+  try {
+    accessSync(folder, constants.W_OK);
+  } catch {
+    throw new Error(`Cannot save there: the folder ${folder} does not exist or is not writable.`);
+  }
   const paint = painter(values.art);
 
   const year = values.sample

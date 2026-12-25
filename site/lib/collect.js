@@ -3,6 +3,7 @@ const YEAR = 2026;
 const SEARCH_CAP = 1000;
 const PAGE = 100;
 const OWN_ENOUGH = 100;
+const PARTIAL = 'GitHub only returned a partial list of commits. A poster from that would carry wrong numbers, so there is none. Try again in a few minutes.';
 
 export async function collect(login, { fetch = globalThis.fetch, token, now = new Date(), sleep = wait, onWait = () => {}, onPage = () => {} } = {}) {
   login = String(login).trim().replace(/^@/, '');
@@ -11,7 +12,12 @@ export async function collect(login, { fetch = globalThis.fetch, token, now = ne
   let waits = 0, searches = 0;
   const get = async (path) => {
     for (;;) {
-      const res = await fetch(API + path, { headers: { accept: 'application/vnd.github+json', ...(token && { authorization: `Bearer ${token}` }) } });
+      let res;
+      try {
+        res = await fetch(API + path, { headers: { accept: 'application/vnd.github+json', ...(token && { authorization: `Bearer ${token}` }) } });
+      } catch {
+        throw new Error('Could not reach GitHub. Check your connection, and the token if you set one.');
+      }
       if (res.ok) return res.json();
       if (res.status === 404 || res.status === 422) throw new Error(`There is no GitHub account called ${login}, or its activity is hidden.`);
       if (res.status === 401) throw new Error('GitHub did not accept that token.');
@@ -41,7 +47,7 @@ export async function collect(login, { fetch = globalThis.fetch, token, now = ne
     onPage(page, pages);
     const query = encodeURIComponent(`author:${login}${scope} author-date:${YEAR - 1}-12-31..${YEAR + 1}-01-01`);
     const body = await search(`commits?q=${query}&sort=author-date&order=desc&per_page=${PAGE}&page=${page}`);
-    if (!body) throw new Error('GitHub only returned a partial list of commits. A poster from that would carry wrong numbers, so there is none. Try again in a few minutes.');
+    if (!body) throw new Error(PARTIAL);
     return body;
   };
   // Copies in other people's mirrors can bury a year far past the cap. The person's own repositories have no such copies.
@@ -53,11 +59,12 @@ export async function collect(login, { fetch = globalThis.fetch, token, now = ne
   const total = first.total_count, pages = Math.ceil(Math.min(total, SEARCH_CAP) / PAGE);
   const items = [...first.items];
   for (let page = 2; page <= pages; page++) items.push(...(await commitPage(scope, page, pages)).items);
+  if (items.length < Math.min(total, SEARCH_CAP)) throw new Error(PARTIAL);
 
   const copies = new Map();
   for (const item of items) {
     const at = item.commit.author.date;
-    if (!at.startsWith(`${YEAR}-`) || item.parents?.length > 1) continue;
+    if (!at.startsWith(`${YEAR}-`) || Date.parse(at) > now || item.parents?.length > 1) continue;
     if (!copies.has(item.sha)) copies.set(item.sha, { at, message: item.commit.message, repos: new Set() });
     copies.get(item.sha).repos.add(item.repository.full_name);
   }
@@ -76,18 +83,21 @@ export async function collect(login, { fetch = globalThis.fetch, token, now = ne
   if (total > SEARCH_CAP && commits.length) {
     const oldest = commits[0].at.slice(0, 10);
     const whole = commits.filter((c) => c.at.slice(0, 10) > oldest);
-    if (whole.length) commits = whole;
+    if (!whole.length) throw new Error('GitHub lists only the latest 1,000 commits, and this account has more than that in one day, so the rest cannot be counted.');
+    commits = whole;
     since = commits[0].at.slice(0, 10);
   }
 
   const prs = async (field) => (await search(`issues?q=${encodeURIComponent(`author:${login} type:pr ${field}:${YEAR}-01-01..${YEAR}-12-31`)}&per_page=1`))?.total_count ?? null;
-  const today = now.toISOString().slice(0, 10);
+  // Someone further east may already be a day ahead of UTC.
+  const today = [now.toISOString().slice(0, 10), commits.at(-1)?.at.slice(0, 10) ?? ''].sort().at(-1);
   return {
     login: profile.login,
     name: profile.name,
     year: YEAR,
     since,
     ownOnly: scope !== '',
+    over: now >= Date.UTC(YEAR + 1, 0, 1, 12),
     through: today < `${YEAR}-12-31` ? today : `${YEAR}-12-31`,
     prsOpened: await prs('created'),
     prsMerged: await prs('merged'),
@@ -98,7 +108,7 @@ export async function collect(login, { fetch = globalThis.fetch, token, now = ne
 
 const CATCHPHRASES = ['fix', 'fixes', 'wip', 'typo', 'oops', 'update', 'updates', 'tweak', 'tweaks', 'cleanup', 'final', 'test', 'minor', 'lint', 'changes', 'stuff', 'refactor', 'format', 'bump', 'more', 'fix typo', 'fix tests', 'fix lint', 'fix build', 'fix ci', 'small fix', 'minor fixes', 'update readme', 'initial commit'];
 const catchphrase = (message = '') => {
-  const first = message.split('\n')[0].toLowerCase().replace(/[^a-z ]/g, '').trim();
+  const first = message.split('\n')[0].toLowerCase().replace(/^[\s\p{P}]+|[\s\p{P}]+$/gu, '');
   return CATCHPHRASES.find((phrase) => phrase === first);
 };
 

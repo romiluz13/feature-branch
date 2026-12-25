@@ -50,3 +50,8 @@ test('a window of a few days fills the slices by hour, one place per commit', ()
   assert.equal(f.shape.filter(Boolean).length, 3);
   assert.equal(f.shape.reduce((a, b) => a + b), 3);
 });
+
+test('names a language only when it belongs to the main repository', () => {
+  const f = facts(year([['2026-03-01T10:00:00+02:00', 'bigco/app'], ['2026-03-02T10:00:00+02:00', 'bigco/app'], ['2026-03-03T10:00:00+02:00']]));
+  assert.equal(f.language, null);
+});

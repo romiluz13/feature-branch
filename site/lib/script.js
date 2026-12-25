@@ -42,7 +42,7 @@ const TITLES = {
     return [
       share(top.commits, f.commits) >= 0.6 && { title: ['One', 'Repo', 'Town'], tagline: `${num(top.commits)} of ${some(f.commits, 'commit')} in ${short(top.name)}.` },
       others.length >= 2 && share(top.commits, f.commits) > 0.5 && { title: ['There', 'Were Other', 'Repos'], tagline: `${num(others.length)} of them. They got ${some(rest, 'commit')}.` },
-      { title: [short(top.name), 'or Nothing'], tagline: rest ? `${num(top.commits)} of ${some(f.commits, 'commit')} never left.` : `${some(f.commits, 'commit')}. Not one anywhere else.` },
+      { title: [short(top.name), 'or Nothing'], tagline: rest ? `${num(top.commits)} of ${some(f.commits, 'commit')} never left.` : `${some(f.commits, 'commit')}, all in one repository.` },
     ];
   },
   disaster: (f) => {
@@ -63,8 +63,8 @@ const TITLES = {
   },
   road: (f) => [
     { title: ['The Long', 'Way to', 'Monday'], tagline: `${some(f.weekendCommits, 'commit')} on Saturdays and Sundays.` },
-    f.peakWeekday.index === 5 && { title: ['Saturday', 'Is a', 'Workday'], tagline: `${some(f.peakWeekday.commits, 'commit')} on Saturdays. The busiest day of the week.` },
-    { title: ['Out of Office,', 'Into', short(f.repos[0].name)], tagline: `${some(f.weekendCommits, 'weekend commit')}. ${num(f.commits)} in all.` },
+    f.saturdayWins && { title: ['Saturday', 'Is a', 'Workday'], tagline: `${some(f.peakWeekday.commits, 'commit')} on Saturdays. The busiest day of the week.` },
+    f.weekendRepo && { title: ['Out of Office,', 'Into', short(f.weekendRepo)], tagline: `${some(f.weekendCommits, 'weekend commit')}. ${num(f.commits)} in all.` },
   ],
   heist: (f) => {
     const single = f.repos.find((r) => r.commits === 1);
@@ -114,7 +114,7 @@ export function script(f, { take = 0 } = {}) {
     ],
   ].map((group) => group.filter(Boolean));
 
-  const span = f.since ? `Since ${date(f.since)}, through ${date(f.through)} ${f.year}` : f.through.endsWith('12-31') ? `The whole of ${f.year}` : `${f.year}, through ${date(f.through)}`;
+  const span = f.since ? `Since ${date(f.since)}, through ${date(f.through)} ${f.year}` : f.over ? `The whole of ${f.year}` : `${f.year}, through ${date(f.through)}`;
 
   return {
     genre, takes: titles.length, title: title.map((l) => l.replaceAll('\u00a0', ' ')), words: title.join(' ').split(' '), tagline, star, credits,

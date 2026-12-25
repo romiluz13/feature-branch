@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { makePoster } from '../site/lib/poster.js';
 import { loadFonts } from '../site/lib/type.js';
+import { random } from '../site/lib/scenes.js';
 import { fake } from '../site/lib/paint.js';
 
 const site = new URL('../site/', import.meta.url);
@@ -33,10 +34,13 @@ function truths(y) {
   const repos = Object.keys(perRepo).length, [topName, top] = Object.entries(perRepo).sort((a, b) => b[1] - a[1])[0];
   add(c1(n, 'public commit'), c1(unique.length, 'day'), c1(repos, 'repository', 'repositories'), `${y.prsOpened} pull requests opened`, `${y.prsMerged} pull requests merged`);
   add(`${top} of ${n} commits in ${topName}.`, `${repos - 1} of them. they got ${n - top} commits.`, `${top} of ${n} commits never left.`);
-  add(`${repos} repo`, `the ${repos} repo`, `the ${repos} repo job`, `${repos} repo job`, `in and out. ${repos} times.`, `${repos} repositories. one suspect.`, `${repos} repositories. this one took a single commit.`);
+  add(`${repos} repo`, `the ${repos} repo`, `the ${repos} repo job`, `${repos} repo job`, `in and out. ${repos} times.`, `${repos} repositories. one suspect.`);
+  if (repos === 1) add(`${n} commits, all in one repository.`);
+  if (Object.values(perRepo).includes(1)) add(`${repos} repositories. this one took a single commit.`);
 
   const night = c.filter((x) => +x.at.split('T')[1].split(':')[0] <= 4).sort((a, b) => a.at.split('T')[1].localeCompare(b.at.split('T')[1]));
-  add(`${night.length} commits between midnight and five.`, `${n} commits. none of them at lunch.`);
+  add(`${night.length} commits between midnight and five.`);
+  if (!c.some((x) => x.at.includes('T12:'))) add(`${n} commits. none of them at lunch.`);
   if (night.length) {
     const last = night.at(-1), clock = last.at.split('T')[1].slice(1, 5);
     add(clock, `the ${clock}`, `the ${clock} commit`, `${clock} commit`, `${weekday(dates[c.indexOf(last)])}, ${say(last.at.split('T')[0])}. ${last.repo.split('/')[1]}. it could have waited.`);
@@ -44,7 +48,8 @@ function truths(y) {
   const inMonth = MONTHS.map((_, m) => dates.filter((d) => +d.split('-')[1] === m + 1).length), most = Math.max(...inMonth);
   add(`take it out and ${((most / n) * 100).toFixed(0)}% of the year falls down.`, `then ${most} commits.`, `${most} commits in one month. ${n} in all.`, `${most} of ${n} commits. the rest is landscape.`);
   const on = (...w) => dates.filter((d) => w.includes(weekday(d))).length;
-  add(`${on('saturday', 'sunday')} commits on saturdays and sundays.`, `${on('saturday')} commits on saturdays. the busiest day of the week.`, `${on('saturday', 'sunday')} weekend commits. ${n} in all.`);
+  add(`${on('saturday', 'sunday')} commits on saturdays and sundays.`, `${on('saturday', 'sunday')} weekend commits. ${n} in all.`);
+  if (WEEK.every((w) => w === 'saturday' || on(w) < on('saturday'))) add(`${on('saturday')} commits on saturdays. the busiest day of the week.`);
   add(`${n} commits,`, `${n} commits, unhurried`, `a film in ${n} parts.`, `${unique.length} days with a commit. the others were lovely too.`);
   const said = {};
   for (const x of c) if (x.said) said[x.said] = (said[x.said] ?? 0) + 1;
@@ -53,7 +58,20 @@ function truths(y) {
   return set;
 }
 
-for (const y of samples) {
+const invent = (seed) => {
+  const r = random(seed), pick = (list) => list[Math.floor(r() * list.length)], n = 31 + Math.floor(r() * 260);
+  const [nightly, weekendly, spike, repos] = [r(), r(), r() < 0.3 ? 1 + Math.floor(r() * 12) : 0, 1 + Math.floor(r() ** 2 * 24)];
+  const commits = [];
+  while (commits.length < n) {
+    const day = new Date(Date.UTC(2026, spike && r() < 0.6 ? spike - 1 : Math.floor(r() * 12), 1 + Math.floor(r() * 28)));
+    if (day > Date.UTC(2026, 11, 20) || ([0, 6].includes(day.getUTCDay()) ? r() > weekendly : r() < weekendly * 0.6)) continue;
+    const hour = r() < nightly * 0.4 ? Math.floor(r() * 5) : pick(seed % 2 ? [9, 10, 11, 14, 15] : [9, 11, 12, 13]);
+    commits.push({ at: `${day.toISOString().slice(0, 10)}T${String(hour).padStart(2, '0')}:${String(10 + Math.floor(r() * 50))}:00.000+02:00`, repo: `invented--${seed}/tool-${'abcdefghijklmnopqrstuvwxyz'[Math.floor(r() ** 1.5 * repos)]}` });
+  }
+  return { login: `invented--${'abcdefghijklmnopqrstuvwxyz'[seed]}`, name: null, year: 2026, since: null, through: '2026-12-20', prsOpened: 20 + seed, prsMerged: 10 + seed, repos: [], commits: commits.sort((a, b) => (a.at < b.at ? -1 : 1)) };
+};
+
+for (const y of [...samples, ...Array.from({ length: 24 }, (_, i) => invent(i + 1))]) {
   test(`every number on every take for ${y.login} matches a separate count of the source data`, async () => {
     const allowed = truths(y);
     const { takes } = await makePoster(y, { fonts });
@@ -120,4 +138,12 @@ test('extreme accounts still fit on the sheet', async () => {
       if (xs.length) assert.ok(Math.min(...xs) >= 0 && Math.max(...xs) <= 1000, `off the sheet: ${Math.min(...xs)}..${Math.max(...xs)}`);
     }
   }
+});
+
+test('the noir skyline lights exactly one window per commit', async () => {
+  const y = samples.find((s) => s.login.startsWith('ines'));
+  const { svg } = await makePoster(y, { fonts });
+  assert.equal(svg.match(/data-lit/g).length, 1);
+  const lit = [...svg.matchAll(/<path data-lit="" [^>]*d="([^"]*)"/g)].flatMap((m) => m[1].match(/M/g)).length;
+  assert.equal(lit, y.commits.length);
 });

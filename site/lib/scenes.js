@@ -50,9 +50,9 @@ const figure = (x, y, h, fill, hat) => {
 function noir(f, r) {
   const h = heights(f.shape);
   const base = 1165, cell = 1000 / 26;
-  const lit = ['#ffd27a', '#ffbf52', '#ffe3ab'];
-  const row = (from, low, high, tone, dark) => {
-    let out = '';
+  // Lights sit above whatever the nearer row can cover, so every one of them shows.
+  const row = (from, low, high, tone, dark, covered) => {
+    let out = '', lights = '';
     for (let i = 0; i < 26; i++) {
       const week = from + i, height = low + (h[week] ?? 0) * (high - low), x = i * cell, y = base - height;
       const w = cell + 0.6, roof = r();
@@ -61,22 +61,23 @@ function noir(f, r) {
       else if (roof < 0.6) out += rect(x + 7, y - 13, w - 14, 14, tone);
       out += rect(x, y, w, height + 2, tone) + rect(x + w - 6, y, 6, height + 2, dark);
       const commits = f.shape[week] ?? 0, columns = commits > 60 ? 8 : 4, rows = Math.max(1, Math.ceil(commits / columns));
-      const stepX = (w - 12) / columns, stepY = Math.min(13, (height - 20) / rows);
+      const stepX = (w - 12) / columns, stepY = Math.min(13, (height - covered - 18) / rows);
       const slots = Array.from({ length: rows * columns }, (_, k) => k);
       for (let k = slots.length - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [slots[k], slots[j]] = [slots[j], slots[k]]; }
-      for (const k of slots.slice(0, commits)) out += rect(x + 5 + (k % columns) * stepX, y + 12 + Math.floor(k / columns) * stepY, stepX * 0.62, stepY * 0.6, lit[Math.floor(r() * 3)]);
+      for (const k of slots.slice(0, commits)) lights += `M${n(x + 5 + (k % columns) * stepX)} ${n(y + 12 + Math.floor(k / columns) * stepY)}h${n(stepX * 0.62)}v${n(stepY * 0.6)}h${n(-stepX * 0.62)}z`;
     }
-    return out;
+    return { towers: out, lights };
   };
-  const back = row(0, 430, 735, '#2b4552', '#253d49'), front = row(26, 60, 340, '#10212c', '#0b1820');
+  const back = row(0, 430, 735, '#2b4552', '#253d49', 345), front = row(26, 60, 340, '#10212c', '#0b1820', 0);
+  const lights = `<path data-lit="" fill="#ffcd72" d="${back.lights}${front.lights}"/>`;
   let rain = '';
   for (let i = 0; i < 150; i++) { const x = r() * 1150 - 50, y = r() * 1450, l = 30 + r() * 70; rain += `M${n(x)} ${n(y)}l${n(-l * 0.2)} ${n(l)}`; }
   return {
     legend: `Every lit window is one commit.${f.since ? '' : ' Every tower is one week.'}`,
     defs: gradient('sky', [[0, '#16303f'], [0.42, '#47646a'], [0.66, '#c98a4b'], [0.8, '#f0b05c']]) + gradient('street', [[0, '#0b1820', 0.25], [0.45, '#08121a', 0.93], [1, '#060d13']])
       + `<radialGradient id="lamp"><stop offset="0" stop-color="#ffe6ae" stop-opacity=".95"/><stop offset=".12" stop-color="#ffc765" stop-opacity=".5"/><stop offset="1" stop-color="#ffb54a" stop-opacity="0"/></radialGradient>`,
-    art: `${rect(0, 0, 1000, 1500, 'url(#sky)')}${back}${front}
-      <g transform="translate(0 ${base * 2}) scale(1 -1)" opacity=".55">${back}${front}</g>${rect(0, base, 1000, 340, 'url(#street)')}
+    art: `${rect(0, 0, 1000, 1500, 'url(#sky)')}${back.towers}${front.towers}${lights}
+      <g transform="translate(0 ${base * 2}) scale(1 -1)" opacity=".55">${back.towers}${front.towers}</g>${rect(0, base, 1000, 340, 'url(#street)')}
 <g transform="translate(771 1248) scale(1.36) translate(-771 -1248)">${circle(772, 962, 210, 'url(#lamp)')}<path d="M835 1246V985q0 -28 -28 -28h-30" fill="none" stroke="#050b10" stroke-width="7"/>${path('M752 957h40l-7 -15h-26z', '#050b10')}
       ${path('M772 962L640 1250h262z', '#ffcf7a', 'opacity=".13"')}<ellipse cx="771" cy="1248" rx="130" ry="13" fill="#ffc765" opacity=".28"/>
       ${path('M752 1246l24 0l-128 44l-52 0z', '#04090d', 'opacity=".75"')}${figure(764, 1248, 128, '#04090d', 'city')}</g>
