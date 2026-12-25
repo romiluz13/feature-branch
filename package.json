@@ -1,9 +1,26 @@
 {
   "name": "feature-branch",
-  "version": "0.1.0",
-  "description": "Your 2026 on GitHub as a movie poster",
+  "version": "1.0.0",
+  "description": "Your 2026 on GitHub as a movie poster. Every lit window is one commit.",
   "type": "module",
   "license": "MIT",
+  "author": "Rom Iluz (https://github.com/romiluz13)",
+  "homepage": "https://romiluz13.github.io/feature-branch/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/romiluz13/feature-branch.git"
+  },
+  "bugs": "https://github.com/romiluz13/feature-branch/issues",
+  "keywords": [
+    "github",
+    "year-in-review",
+    "wrapped",
+    "poster",
+    "movie-poster",
+    "generative-art",
+    "svg",
+    "cli"
+  ],
   "bin": {
     "feature-branch": "bin/feature-branch.js"
   },

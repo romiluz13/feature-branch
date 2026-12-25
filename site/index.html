@@ -6,6 +6,16 @@
 <title>Feature Branch: your 2026 on GitHub as a movie poster</title>
 <meta name="description" content="Type a GitHub username and get a movie poster of that year. Real numbers, drawn from public commits.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
+<link rel="canonical" href="https://romiluz13.github.io/feature-branch/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://romiluz13.github.io/feature-branch/">
+<meta property="og:title" content="Your 2026 on GitHub was a movie. Here is the poster.">
+<meta property="og:description" content="Type a GitHub username. Every lit window is one commit.">
+<meta property="og:image" content="https://romiluz13.github.io/feature-branch/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Three movie posters made from invented GitHub accounts.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -70,12 +80,12 @@
     <div>
       <h2>Run it yourself</h2>
       <p>This page has no server behind it: your browser talks to GitHub directly. The same code runs as a command, with an included sample so you can try it offline.</p>
-      <pre><code>node bin/feature-branch.js --sample ines--nightjar
-node bin/feature-branch.js your-username</code></pre>
+      <pre><code>npx feature-branch your-username
+npx feature-branch --sample ines--nightjar</code></pre>
     </div>
   </section>
 </main>
-<footer><p>Feature Branch is independent and not affiliated with GitHub or Google.</p></footer>
+<footer><p><a href="https://github.com/romiluz13/feature-branch">Source on GitHub</a>, MIT licence. Feature Branch is independent and not affiliated with GitHub or Google.</p></footer>
 <script type="module" src="app.js"></script>
 </body>
 </html>

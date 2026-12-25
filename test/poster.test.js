@@ -73,7 +73,7 @@ const invent = (seed) => {
 
 for (const y of [...samples, ...Array.from({ length: 24 }, (_, i) => invent(i + 1))]) {
   test(`every number on every take for ${y.login} matches a separate count of the source data`, async () => {
-    const allowed = truths(y);
+    const allowed = truths(y).add('romiluz13.github.io/feature-branch');
     const { takes } = await makePoster(y, { fonts });
     let numbers = 0;
     for (let take = 0; take < takes; take++) {
@@ -118,12 +118,12 @@ test('the bottom line never overlaps, even with a long date range and username',
     return { text, from: Math.min(...starts), to: Math.max(...starts) };
   }).sort((a, b) => a.from - b.from);
   assert.match(spans[0].text, /^Own repositories/);
-  assert.deepEqual(spans.map((s) => s.text.slice(0, 4)), ['Own ', 'Made', 'gith']);
+  assert.deepEqual(spans.map((s) => s.text.slice(0, 4)), ['Own ', 'romi', 'gith']);
   assert.ok(spans[0].to + 8 < spans[1].from && spans[1].to + 8 < spans[2].from, JSON.stringify(spans.map(({ from, to }) => [from, to])));
 });
 
-test('a poster says what made it', async () => {
-  assert.ok(lettered((await makePoster(samples[0], { fonts })).svg).includes('Made with Feature Branch'));
+test('a poster says where to make one', async () => {
+  assert.ok(lettered((await makePoster(samples[0], { fonts })).svg).includes('romiluz13.github.io/feature-branch'));
 });
 
 test('extreme accounts still fit on the sheet', async () => {

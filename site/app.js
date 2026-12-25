@@ -93,7 +93,7 @@ $('save').addEventListener('click', () => {
 $('copy').addEventListener('click', async () => {
   const { title, tagline, legend, span } = current.poster;
   try {
-    await navigator.clipboard.writeText(`My 2026 on GitHub was a movie: “${title.join(' ')}”. ${tagline} ${legend}${year.since || year.ownOnly ? ` ${span}.` : ''}`.trim());
+    await navigator.clipboard.writeText(`My 2026 on GitHub was a movie: “${title.join(' ')}”. ${tagline} ${legend}${year.since || year.ownOnly ? ` ${span}.` : ''}`.trim() + '\nhttps://romiluz13.github.io/feature-branch/');
     $('copy').textContent = 'Copied';
   } catch {
     $('copy').textContent = 'Copying is blocked here';

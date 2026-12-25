@@ -1,80 +1,127 @@
-# Feature Branch
+<h1 align="center">Feature Branch</h1>
 
-**Your 2026 on GitHub as a movie poster.**
+<p align="center"><b>Your 2026 on GitHub was a movie. Here is the poster.</b></p>
 
-| | | | |
-|---|---|---|---|
-| ![The 4:57 Commit](site/posters/ines--nightjar.jpg) | ![One Repo Town](site/posters/walt--ferrous.jpg) | ![October Was Load-Bearing](site/posters/june--tidewater.jpg) | ![Day 158, Still Green](site/posters/juno--perigee.jpg) |
-| ![The Long Way to Monday](site/posters/dot--saturday.jpg) | ![The 19 Repo Job](site/posters/basil--threadgold.jpg) | ![23 Commits, Unhurried](site/posters/wren--little.jpg) | |
+<p align="center">
+  <a href="https://romiluz13.github.io/feature-branch/"><img src="https://raw.githubusercontent.com/romiluz13/feature-branch/main/docs/wall.jpg" alt="Five movie posters: One Repo Town, Day 158 Still Green, The 4:57 Commit, October Was Load-Bearing, and The Long Way to Monday" width="100%"></a>
+</p>
 
-Type a username. One fact about the year picks the genre: late nights make a noir, one dominant repository makes a western, a huge October makes a disaster film. The year is also the scenery. In the noir above, every lit window is one commit. The credits at the bottom are counted, not made up.
+<p align="center">
+  <a href="https://github.com/romiluz13/feature-branch/actions/workflows/test.yml"><img src="https://github.com/romiluz13/feature-branch/actions/workflows/test.yml/badge.svg" alt="tests"></a>
+  <a href="https://www.npmjs.com/package/feature-branch"><img src="https://img.shields.io/npm/v/feature-branch" alt="npm version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="MIT licence"></a>
+</p>
 
-All seven people above are invented.
-
-## Try it
-
-You need Node 20 or newer.
+<p align="center"><b><a href="https://romiluz13.github.io/feature-branch/">Make yours in the browser</a></b>, or:</p>
 
 ```sh
-npm install
-node bin/feature-branch.js --sample ines--nightjar   # offline, no key
-node bin/feature-branch.js your-username             # public GitHub activity
-node bin/feature-branch.js --web                     # the same thing as a page, at localhost:2026
+npx feature-branch your-username
 ```
 
-`--take 1` gives another title for the same year. `--out poster.svg` writes a vector file. `--help` lists the rest.
+## The story
 
-An account with more than a few hundred commits takes a minute or two, because GitHub allows about ten searches a minute without a token. Set `GITHUB_TOKEN` (no permissions needed) to go faster.
+It is Tuesday, 28 July. It is 4:57 in the morning, and it is raining. Ines Nightjar pushes one more commit to a repository called `lamplighter`.
 
-## Which film you get
+It could have waited.
 
-The first line that is true wins.
+Your year has a scene like that too. A contribution graph will show it to you as a green square. Feature Branch reads the same year and asks a better question: **what kind of film was it?** Up all night, and it is a noir. One repository that swallowed everything is a western. An October that nearly drowned you is a disaster movie.
 
-| Genre | When |
+Then it paints the poster, and the poster is made of your year.
+
+<img src="https://raw.githubusercontent.com/romiluz13/feature-branch/main/docs/how-to-read-it.jpg" alt="The 4:57 Commit with notes. The title is the latest-night commit. Every tower is one week. Every lit window is one commit: 612 commits, 612 windows. The credits are counted." width="100%">
+
+Ines is invented, and so is everyone else on this page. Your numbers will be your own.
+
+## Seven films
+
+| | You get it when | Look closer |
+|---|---|---|
+| **Noir** | A fifth of your commits came between midnight and five | Every lit window is one commit |
+| **Western** | One repository took most of the year | The mesas are the year, week by week |
+| **Disaster** | One month held over a third of it | The wave peaks when you did |
+| **Space** | Two weeks or more without missing a day | Each ray is one week |
+| **Road movie** | Weekends did the work | The road has a lane for each weekday |
+| **Heist** | Ten or more repositories | Each key on the board is a repository |
+| **Art house** | Thirty commits or fewer | Each bird is one day with a commit |
+
+A quiet year gets a poster as good as a loud one. See all seven [in the gallery](https://romiluz13.github.io/feature-branch/#showing), or read [the exact rules](docs/how-it-counts.md).
+
+## Install
+
+**Nothing to install.** Use [the page](https://romiluz13.github.io/feature-branch/): type a username, save the PNG.
+
+**From the terminal**, with [Node.js](https://nodejs.org) 20 or newer:
+
+```sh
+npx feature-branch your-username
+```
+
+This saves `your-username-2026.png`, 1600 by 2400 pixels, in the folder you are in. To keep the command around, run `npm install -g feature-branch`.
+
+**Just looking?** This one needs no account and no network once it is installed:
+
+```console
+$ npx feature-branch --sample ines--nightjar
+The 4:57 Commit
+Tuesday, 28 July. lamplighter. It could have waited.
+Saved ines--nightjar-2026.png
+```
+
+| Add | To get |
 |---|---|
-| Art house | 30 public commits or fewer |
-| Noir | At least 20% of commits between midnight and five |
-| Western | One repository has at least 60% of commits |
-| Disaster | One month has at least 35% of commits |
-| Space | At least 14 days in a row with a commit |
-| Road movie | At least 35% of commits on weekends |
-| Heist | Ten or more repositories |
+| `--take 1` | Another title for the same year |
+| `--out poster.svg` | A vector file, for printing large |
+| `--web` | The page, running on your own computer |
+| `--help` | Everything else |
 
-If none is true, a looser version of noir, road movie, heist or western is used.
+A busy account can take a few minutes, because GitHub limits searches. Set `GITHUB_TOKEN` to [speed it up](docs/how-it-counts.md#speed).
 
-## What the numbers mean
+## Why you can believe it
 
-- Commits are the public ones GitHub's [commit search](https://docs.github.com/en/rest/search/search#search-commits) finds for the account. The same commit in several mirrors counts once. Merge commits are left out.
-- Hours and weekdays use the time zone written in each commit. If most commits carry none, the poster says nothing about hours.
-- GitHub search returns at most 1,000 results. Above that, often because of copies in other people's mirrors, the poster keeps to the account's own repositories if most recent work is there, says so, and leaves out pull requests. Otherwise, or if that is still over 1,000, it covers the most recent commits and prints the date it starts from. Pull request totals then say "in 2026", because they cover the whole year.
-- If GitHub says its commit list is incomplete, or sends clearly fewer commits than it announces (more than one, and more than 2%), you get an error instead of a poster. An incomplete pull request count is left off.
-- Pull requests merged in 2026 can include ones opened earlier.
-- The catchphrase comes from our fixed list of common messages ("wip", "fix", "oops"). No other message text is kept.
+- **Counted twice.** The tests count the raw commits a second, separate way for 31 invented accounts and check every line on their posters that has a number in it.
+- **No guessing.** If GitHub sends an incomplete list of commits, you get an error, not a poster with wrong numbers.
+- **No server.** Your browser or terminal talks to GitHub directly. There is no sign-in, no tracking and nothing of ours in between.
+- **Public only.** It reads what anyone can already see. Private work stays off the poster.
+
+```mermaid
+flowchart LR
+  A[GitHub public API] --> B[Count]
+  B --> C[Pick the genre,<br>title and credits]
+  B --> D[Draw the scene<br>from the year]
+  C --> E[Poster]
+  D --> E
+```
+
+There is no build step: the command and [the page](site) run the same modules in [`site/lib`](site/lib).
 
 ## Have an image model paint it
 
-The house painter is code: free, offline, the same every time. If you prefer generated art, bring your own Google Gemini key:
+The art is drawn by code, so it is free and the same every time. If you would rather have it painted, bring your own Google Gemini key:
 
 ```sh
-GEMINI_API_KEY=... node bin/feature-branch.js your-username --art gemini
+GEMINI_API_KEY=... npx feature-branch your-username --art gemini
 ```
 
-This makes one paid request to `gemini-nano-banana-3`, about 5 US cents at [Google's listed price](https://ai.google.dev/gemini-api/docs/pricing). **It has been tested against a stand-in for Google's API, not yet with a real key.**
+One poster is one paid image, about 5 US cents at [Google's listed price](https://ai.google.dev/gemini-api/docs/pricing). Google gets a description of the scene, which never includes your name, username, repositories or messages. The key goes only to Google and is never saved.
 
-- Google gets a scene description built from sentences in [`site/lib/prompt.js`](site/lib/prompt.js). Names, usernames, repositories and messages are never in it, so nothing written in an account can steer the model.
-- The model paints only the picture. Titles, credits and numbers are set by code on top.
-- The key goes only to Google, in a request header. It is not saved, logged or put in the poster. On the page it stays in the tab, and there is no server of ours to send it to.
+> **Experimental.** This is tested against a stand-in for Google's API. Our one real request reached Google and was refused because the key was over its quota, so nobody here has seen a painted poster yet. If you make one, [show us](https://github.com/romiluz13/feature-branch/issues).
 
-## How it is built
+## Take part
 
-`site/` is a static page with no build step, and the command uses the same modules:
+This is a first release, and it covers 2026 only. If a number on your poster looks wrong, that is the bug we most want to hear about: [open an issue](https://github.com/romiluz13/feature-branch/issues).
 
-`collect.js` (GitHub) → `facts.js` (counting) → `script.js` (genre, title, credits) → `scenes.js` or `paint.js` (art) → `poster.js` (lettering)
+```sh
+git clone https://github.com/romiluz13/feature-branch.git
+cd feature-branch
+npm install
+npm test        # offline, no keys
+npm run web     # the page, at http://localhost:2026
+```
 
-`npm test` runs everything offline. One test counts the raw commits a second, separate way and fails if any number on any sample poster disagrees.
+A new genre needs a rule in [`script.js`](site/lib/script.js) and a scene in [`scenes.js`](site/lib/scenes.js).
 
 ## Licence
 
-Code: [MIT](LICENSE). Fonts in `site/fonts` are under the SIL Open Font License, with each licence beside its font. [opentype.js](https://github.com/opentypejs/opentype.js) is MIT.
+[MIT](LICENSE), by [Rom Iluz](https://github.com/romiluz13). The fonts in `site/fonts` are under the SIL Open Font License and [opentype.js](https://github.com/opentypejs/opentype.js) is MIT; each licence sits beside its files.
 
 Feature Branch is independent and not affiliated with GitHub or Google.

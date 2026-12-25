@@ -57,10 +57,9 @@ function draw(f, s, fonts, picture) {
 
   // The line that explains the art is the reason to look twice, so it is set larger than the date and address.
   if (!picture) out.push(lettering(text, scene.legend, { x: 500, y: 1444, size: Math.min(28, 28 * (880 / width(text, scene.legend, 28, 0.03))), fill: ink.credits, anchor: 'middle', tracking: 0.03 }));
-  const foot = { y: 1478, size: Math.min(18, 18 * (850 / width(text, s.span + s.address, 18, 0.03))), fill: ink.credits, tracking: 0.03 };
-  out.push(lettering(text, s.span, { ...foot, x: 60 }), lettering(text, s.address, { ...foot, x: 940, anchor: 'end' }));
-  const mark = 'Made with Feature Branch', room = 440 - 24 - width(text, mark, foot.size, 0.03) / 2;
-  if (Math.max(width(text, s.span, foot.size, 0.03), width(text, s.address, foot.size, 0.03)) < room) out.push(lettering(text, mark, { ...foot, x: 500, anchor: 'middle' }));
+  const mark = 'romiluz13.github.io/feature-branch', wide = (t) => width(text, t, 18, 0.03);
+  const foot = { y: 1478, size: Math.min(18, 18 * (416 / (Math.max(wide(s.span), wide(s.address)) + wide(mark) / 2))), fill: ink.credits, tracking: 0.03 };
+  out.push(lettering(text, s.span, { ...foot, x: 60 }), lettering(text, mark, { ...foot, x: 500, anchor: 'middle' }), lettering(text, s.address, { ...foot, x: 940, anchor: 'end' }));
 
   const title1 = `${s.title.join(' ')}, starring ${s.star}`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" width="${WIDTH}" height="${HEIGHT}" role="img" aria-label="${escape(`${title1}. ${s.tagline}`)}"><title>${escape(title1)}</title>
