@@ -20,7 +20,7 @@ If none is true, a looser version of noir, road movie, heist or western is used.
 
 ## Commits
 
-- They are the public ones GitHub's [commit search](https://docs.github.com/en/rest/search/search#search-commits) finds for the account. Private work is invisible to it.
+- They are the public ones GitHub's [commit search](https://docs.github.com/en/rest/search/search#search-commits) finds for the account. The searches ask for public work only, so a token that can see your private repositories adds nothing from them.
 - The same commit in several mirrors counts once. Merge commits are left out.
 - Hours and weekdays use the time zone written in each commit. If most commits carry none, the poster says nothing about hours.
 - If GitHub says its list is incomplete, or sends clearly fewer commits than it announces (more than one, and more than 2%), you get an error instead of a poster.

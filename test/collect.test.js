@@ -134,6 +134,13 @@ test('asks only api.github.com, and sends a token only when given one', async ()
   assert.equal(bare.calls[0].headers.get('authorization'), null);
 });
 
+test('a token that can see private repositories adds none of that work', async () => {
+  const commits = [commit(1, '2026-03-01T10:00:00+02:00'), { ...commit(2, '2026-03-02T10:00:00+02:00', 'sam--ple/secret'), private: true }];
+  const year = await run(github({ commits, prs: { opened: 2, merged: 1, private: 5 } }), { token: 'tkn' });
+  assert.deepEqual(year.commits.map((c) => c.repo), ['sam--ple/kite']);
+  assert.deepEqual([year.prsOpened, year.prsMerged], [2, 1]);
+});
+
 test('keeps a catchphrase from our own list and throws away every other message', async () => {
   const messages = ['Fix.', 'fix', 'password is hunter2', 'wip\n\nlong secret body', 'fix: 修复登录页面', 'Fix #4521'];
   const year = await run(github({ commits: messages.map((message, i) => ({ ...commit(i, `2026-02-0${i + 1}T10:00:00+02:00`), message })) }));

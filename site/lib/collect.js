@@ -44,9 +44,10 @@ export async function collect(login, { fetch = globalThis.fetch, token, now = ne
   const profile = await get(`/users/${login}`);
   const repos = await get(`/users/${login}/repos?per_page=${PAGE}&sort=pushed`);
 
+  // A token widens search to private repositories, so both searches must say is:public.
   const commitPage = async (scope, page, pages) => {
     onPage(page, pages);
-    const query = encodeURIComponent(`author:${login}${scope} author-date:${YEAR - 1}-12-31..${YEAR + 1}-01-01`);
+    const query = encodeURIComponent(`author:${login}${scope} is:public author-date:${YEAR - 1}-12-31..${YEAR + 1}-01-01`);
     const body = await search(`commits?q=${query}&sort=author-date&order=desc&per_page=${PAGE}&page=${page}`);
     if (!body) throw new Error(PARTIAL);
     return body;
@@ -85,7 +86,7 @@ export async function collect(login, { fetch = globalThis.fetch, token, now = ne
   if (!found) throw new Error('GitHub lists only the latest 1,000 results, and for this account they are filled by a single day, by copies or by merges, so the year cannot be counted.');
   const { commits, since } = found;
 
-  const prs = async (field) => (await search(`issues?q=${encodeURIComponent(`author:${login} type:pr ${field}:${YEAR}-01-01..${YEAR}-12-31`)}&per_page=1`))?.total_count ?? null;
+  const prs = async (field) => (await search(`issues?q=${encodeURIComponent(`author:${login} type:pr is:public ${field}:${YEAR}-01-01..${YEAR}-12-31`)}&per_page=1`))?.total_count ?? null;
   // Someone further east may already be a day ahead of UTC.
   const today = [now.toISOString().slice(0, 10), commits.at(-1)?.at.slice(0, 10) ?? ''].sort().at(-1);
   return {

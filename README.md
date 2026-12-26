@@ -78,19 +78,10 @@ A busy account can take a few minutes, because GitHub limits searches. Set `GITH
 
 ## Why you can believe it
 
-- **Counted twice.** The tests count the raw commits a second, separate way for 31 invented accounts and check every line on their posters that has a number in it.
-- **No guessing.** If GitHub's list of commits is [clearly incomplete](docs/how-it-counts.md#commits), you get an error, not a poster with wrong numbers.
-- **No server.** Your browser or terminal talks to GitHub directly. There is no sign-in, no tracking and nothing of ours in between.
-- **Public only.** It reads what anyone can already see. Private work stays off the poster.
-
-```mermaid
-flowchart LR
-  A[GitHub public API] --> B[Count]
-  B --> C[Pick the genre,<br>title and credits]
-  B --> D[Draw the scene<br>from the year]
-  C --> E[Poster]
-  D --> E
-```
+- The tests count the raw commits a second, separate way for 31 invented accounts and check every line on their posters that has a number in it.
+- If GitHub's list of commits is [clearly incomplete](docs/how-it-counts.md#commits), you get an error, not a poster with wrong numbers.
+- Your browser or terminal talks to GitHub directly. There is no sign-in, no tracking and nothing of ours in between.
+- It reads what anyone can already see. Private work stays off the poster, even when your token can see it.
 
 There is no build step: the command and [the page](site) run the same modules in [`site/lib`](site/lib).
 
