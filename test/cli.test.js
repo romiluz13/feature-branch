@@ -1,15 +1,18 @@
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const bin = fileURLToPath(new URL('../bin/feature-branch.js', import.meta.url));
+const folders = [];
+after(() => folders.forEach((folder) => rmSync(folder, { recursive: true, force: true })));
 const run = (args, env = {}) => new Promise((done) => {
   const cwd = mkdtempSync(join(tmpdir(), 'feature-branch-'));
+  folders.push(cwd);
   execFile(process.execPath, [bin, ...args], { cwd, env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot ?? '', ...env } }, (error, stdout, stderr) => done({ code: error?.code ?? 0, stdout, stderr, cwd, files: readdirSync(cwd) }));
 });
 
