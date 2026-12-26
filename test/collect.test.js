@@ -141,6 +141,12 @@ test('a token that can see private repositories adds none of that work', async (
   assert.deepEqual([year.prsOpened, year.prsMerged], [2, 1]);
 });
 
+test('a commit GitHub marks as private is dropped even if the search lets it through', async () => {
+  const commits = [commit(1, '2026-03-01T10:00:00+02:00'), { ...commit(2, '2026-03-02T10:00:00+02:00', 'sam--ple/secret'), private: true, stale: true }];
+  const year = await run(github({ commits }), { token: 'tkn' });
+  assert.deepEqual(year.commits.map((c) => c.repo), ['sam--ple/kite']);
+});
+
 test('keeps a catchphrase from our own list and throws away every other message', async () => {
   const messages = ['Fix.', 'fix', 'password is hunter2', 'wip\n\nlong secret body', 'fix: 修复登录页面', 'Fix #4521'];
   const year = await run(github({ commits: messages.map((message, i) => ({ ...commit(i, `2026-02-0${i + 1}T10:00:00+02:00`), message })) }));

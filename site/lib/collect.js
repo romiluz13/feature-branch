@@ -108,6 +108,7 @@ export async function collect(login, { fetch = globalThis.fetch, token, now = ne
 function distinct(items, login, now) {
   const copies = new Map();
   for (const item of items) {
+    if (item.repository.private) continue;
     const at = item.commit.author.date;
     if (!at.startsWith(`${YEAR}-`) || Date.parse(at) > now || item.parents?.length > 1) continue;
     if (!copies.has(item.sha)) copies.set(item.sha, { at, message: item.commit.message, repos: new Set() });
