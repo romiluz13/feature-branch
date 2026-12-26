@@ -49,6 +49,7 @@
         <button id="copy" class="quiet">Copy a caption</button>
         <details>
           <summary>Have an image model paint it</summary>
+          <p><strong>Experimental.</strong> This is tested against a stand-in for Google’s API. Our one real request reached Google and was refused because the key was over its quota, so nobody here has seen a painted poster yet. If you make one, <a href="https://github.com/romiluz13/feature-branch/issues">show us</a>.</p>
           <label for="key">Your Google Gemini API key</label>
           <div class="field"><input id="key" type="password" autocomplete="off"><button id="paint">Paint it</button></div>
           <p>One picture costs you about 5 US cents at <a href="https://ai.google.dev/gemini-api/docs/pricing">Google’s listed price</a>. The key stays in this tab and goes only to Google. Google gets our description of the scene, never your name, username or repositories. The lettering and numbers stay ours.</p>
