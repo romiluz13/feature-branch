@@ -113,8 +113,8 @@ test('a painted picture replaces the house art, and the lettering stays the same
   assert.deepEqual(numbers(painted.svg), numbers(house.svg));
 });
 
-const letterBoxes = (svg) => [...svg.matchAll(/data-text="([^"]*)" fill="[^"]*" d="([^"]*)"/g)].map(([, text, d]) => ({ text, ...rect(box(`<path d="${d}"/>`)) }));
-const rect = ({ x, y, width: w, height: h }) => ({ left: x, top: y, right: x + w, bottom: y + h });
+const edges = ({ x, y, width: w, height: h }) => ({ left: x, top: y, right: x + w, bottom: y + h });
+const letterBoxes = (svg) => [...svg.matchAll(/data-text="([^"]*)" fill="[^"]*" d="([^"]*)"/g)].map(([, text, d]) => ({ text, ...edges(box(`<path d="${d}"/>`)) }));
 const touch = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
 test('the bottom lines never overlap, even with a long date range and username', async () => {
@@ -137,8 +137,8 @@ test('a poster says where to make one', async () => {
 test('the address of the page is readable at feed size', async () => {
   for (const y of samples) {
     const { svg } = await makePoster(y, { fonts });
-    const d = svg.match(/data-text="romiluz13\.github\.io\/feature-branch" fill="[^"]*" d="([^"]*)"/)[1];
-    const tall = box(`<path d="${d}"/>`).height * (400 / 1000);
+    const address = letterBoxes(svg).find((line) => line.text === 'romiluz13.github.io/feature-branch');
+    const tall = (address.bottom - address.top) * (400 / 1000);
     assert.ok(tall >= 10, `${y.login}: ${tall.toFixed(1)} px tall`);
   }
 });
@@ -150,7 +150,7 @@ test('the astronaut stays clear of the lettering on every space poster', async (
     for (let take = 0; take < takes; take++) {
       const { svg, genre } = await makePoster(y, { fonts, take });
       assert.equal(genre, 'space');
-      const astronaut = rect(box(svg.match(/<g data-astronaut[^>]*>.*?<\/g>/)[0]));
+      const astronaut = edges(box(svg.match(/<g data-astronaut[^>]*>.*?<\/g>/)[0]));
       for (const line of letterBoxes(svg)) assert.ok(!touch(astronaut, line), `over "${line.text}"`);
     }
   }
