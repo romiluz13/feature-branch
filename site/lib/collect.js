@@ -3,7 +3,7 @@ const YEAR = 2026;
 const SEARCH_CAP = 1000;
 const PAGE = 100;
 const OWN_ENOUGH = 100;
-const PARTIAL = 'GitHub only returned a partial list of commits. A poster from that would carry wrong numbers, so there is none. Try again in a few minutes.';
+const PARTIAL = 'GitHub only returned a partial list of commits. A poster from that would carry wrong numbers, so there is none. Trying again in a minute may work.';
 
 export async function collect(login, { fetch = globalThis.fetch, token, now = new Date(), sleep = wait, onWait = () => {}, onPage = () => {} } = {}) {
   login = String(login).trim().replace(/^@/, '');
@@ -32,10 +32,11 @@ export async function collect(login, { fetch = globalThis.fetch, token, now = ne
     }
   };
   // Quick bursts trip a second limit that the headers do not announce, so only the first three searches run back to back.
+  // GitHub replays an incomplete answer to the same address for over a minute, so asking again takes a new address.
   const search = async (path) => {
-    for (let attempt = 0; attempt < 3; attempt++) {
-      if (++searches > 3) await sleep(token ? 2100 : 6500);
-      const body = await get(`/search/${path}`);
+    for (let attempt = 0; attempt < 4; attempt++) {
+      if (++searches > 3 || attempt) await sleep(token ? 2100 : 6500);
+      const body = await get(`/search/${path}${attempt ? `&retry=${Math.random().toString(36).slice(2)}` : ''}`);
       if (!body.incomplete_results) return body;
     }
     return null;

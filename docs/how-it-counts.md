@@ -23,7 +23,7 @@ If none is true, a looser version of noir, road movie, heist or western is used.
 - They are the public ones GitHub's [commit search](https://docs.github.com/en/rest/search/search#search-commits) finds for the account. The searches ask for public work only, so a token that can see your private repositories adds nothing from them.
 - The same commit in several mirrors counts once. Merge commits are left out.
 - Hours and weekdays use the time zone written in each commit. If most commits carry none, the poster says nothing about hours.
-- If GitHub says its list is incomplete, or sends clearly fewer commits than it announces (more than one, and more than 2%), you get an error instead of a poster.
+- If GitHub says its list is incomplete, it is asked again, up to three more times, at a fresh address each time (GitHub replays an incomplete answer to the same address). If the list is still incomplete, or is clearly shorter than GitHub announces (more than one, and more than 2%), you get an error instead of a poster.
 
 ## More than 1,000 results
 

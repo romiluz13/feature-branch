@@ -102,6 +102,20 @@ test('refuses to make a poster from commit results GitHub calls incomplete', asy
   await assert.rejects(run(github({ commits: many(3), incomplete: (kind) => kind === 'commits' })), /partial list/i);
 });
 
+test('gets past an incomplete search that GitHub replays for the same address', async () => {
+  const slept = [];
+  const gh = github({ commits: many(21), incomplete: (kind, computed) => computed === 1 });
+  const year = await run(gh, { sleep: async (ms) => slept.push(ms) });
+  assert.equal(year.commits.length, 21);
+  assert.ok(slept.length && slept.every((ms) => ms >= 2000), `the retry did not pause: ${slept}`);
+});
+
+test('after a refusal, the next try is not handed the same stale answers', async () => {
+  const gh = github({ commits: many(21), incomplete: (kind, computed) => computed <= 4 });
+  await assert.rejects(run(gh), /partial list.*in a minute/i);
+  assert.equal((await run(gh)).commits.length, 21);
+});
+
 test('leaves out a pull request number GitHub calls incomplete', async () => {
   const year = await run(github({ commits: many(3), prs: { opened: 7, merged: 5 }, incomplete: (kind) => kind === 'prs' }));
   assert.deepEqual([year.prsOpened, year.prsMerged, year.commits.length], [null, null, 3]);
