@@ -157,8 +157,8 @@ function space(f, r) {
     legend: f.since ? 'The rays run clockwise in time, each as long as its commits.' : 'Each ray is one week of commits, clockwise from January.',
     defs: gradient('void', [[0, '#0f0a3a'], [0.5, '#2a1263'], [0.85, '#6b1f73'], [1, '#3a1057']]) + '<radialGradient id="shade" cx=".3" cy=".26" r=".85"><stop offset=".25" stop-color="#1a0842" stop-opacity="0"/><stop offset="1" stop-color="#0d0530" stop-opacity=".92"/></radialGradient><clipPath id="globe"><circle cx="500" cy="520" r="192"/></clipPath>',
     art: `${rect(0, 0, 1000, 1500, 'url(#void)')}${stars}${orbit}${rays}<g clip-path="url(#globe)">${rect(250, 315, 500, 420, '#3d1569')}${bands}</g>${circle(cx, cy, 192, 'url(#shade)')}
-      <path d="M650 643Q880 725 900 815T842 923" fill="none" stroke="#fff3dc" stroke-width="2.6"/>
-      <g transform="translate(832 937) rotate(-24) scale(1.15)" fill="#fff3dc"><circle cx="0" cy="-26" r="17"/><path d="M-9 -29a10 9 0 0 1 19 0a10 7 0 0 1 -19 0z" fill="#2a1263"/><rect x="-15" y="-10" width="30" height="34" rx="9"/><rect x="-21" y="-8" width="8" height="26" rx="3" opacity=".75"/><path d="M12 -5l23 -14l5 8l-24 18zM-13 -2l-17 17l6 6l15 -12zM-12 20h11l-3 28h-10zM2 20h11l8 24l-10 4z"/></g>`,
+      <path d="M650 643Q880 705 900 780T842 876" fill="none" stroke="#fff3dc" stroke-width="2.6"/>
+      <g data-astronaut="" transform="translate(832 890) rotate(-24) scale(1.15)" fill="#fff3dc"><circle cx="0" cy="-26" r="17"/><path d="M-9 -29a10 9 0 0 1 19 0a10 7 0 0 1 -19 0z" fill="#2a1263"/><rect x="-15" y="-10" width="30" height="34" rx="9"/><rect x="-21" y="-8" width="8" height="26" rx="3" opacity=".75"/><path d="M12 -5l23 -14l5 8l-24 18zM-13 -2l-17 17l6 6l15 -12zM-12 20h11l-3 28h-10zM2 20h11l8 24l-10 4z"/></g>`,
   };
 }
 

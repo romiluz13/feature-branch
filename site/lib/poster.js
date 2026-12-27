@@ -55,11 +55,13 @@ function draw(f, s, fonts, picture) {
   }
   out.push(billing(s.credits, fonts['six-caps'], ink.credits, look.billing));
 
-  // The line that explains the art is the reason to look twice, so it is set larger than the date and address.
-  if (!picture) out.push(lettering(text, scene.legend, { x: 500, y: 1444, size: Math.min(28, 28 * (880 / width(text, scene.legend, 28, 0.03))), fill: ink.credits, anchor: 'middle', tracking: 0.03 }));
-  const mark = 'romiluz13.github.io/feature-branch', wide = (t) => width(text, t, 18, 0.03);
-  const foot = { y: 1478, size: Math.min(18, 18 * (416 / (Math.max(wide(s.span), wide(s.address)) + wide(mark) / 2))), fill: ink.credits, tracking: 0.03 };
-  out.push(lettering(text, s.span, { ...foot, x: 60 }), lettering(text, mark, { ...foot, x: 500, anchor: 'middle' }), lettering(text, s.address, { ...foot, x: 940, anchor: 'end' }));
+  // The line that explains the art is the reason to look twice, so it is set larger than the date and account.
+  if (!picture) out.push(lettering(text, scene.legend, { x: 500, y: 1424, size: Math.min(28, 28 * (880 / width(text, scene.legend, 28, 0.03))), fill: ink.credits, anchor: 'middle', tracking: 0.03 }));
+  const wide = (t) => width(text, t, 18, 0.03);
+  const foot = { y: 1451, size: Math.min(18, 18 * (840 / (wide(s.span) + wide(s.address)))), fill: ink.credits, tracking: 0.03 };
+  out.push(lettering(text, s.span, { ...foot, x: 60 }), lettering(text, s.address, { ...foot, x: 940, anchor: 'end' }));
+  // A feed shows the poster a quarter of its size, so the address of this page gets a line of its own, large.
+  out.push(lettering(text, 'romiluz13.github.io/feature-branch', { x: 500, y: 1488, size: 36, fill: ink.credits, anchor: 'middle', tracking: 0.03 }));
 
   const title1 = `${s.title.join(' ')}, starring ${s.star}`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" width="${WIDTH}" height="${HEIGHT}" role="img" aria-label="${escape(`${title1}. ${s.tagline}`)}"><title>${escape(title1)}</title>
@@ -73,7 +75,7 @@ const shades = '<linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offse
 
 // The credit block: tall names with small stacked roles, set in as few centred lines as fit.
 function billing(groups, font, fill, largest = 60) {
-  const top = 1262, bottom = 1406, measure = 890, cap = capHeight(font), track = 0.045;
+  const top = 1262, bottom = 1392, measure = 890, cap = capHeight(font), track = 0.045;
   for (let size = largest; ; size -= 1) {
     const small = size * 0.48, gap = size * 0.42;
     const wide = (c) => (c.role ? Math.max(...stack(c.role).map((r) => width(font, r, small, 0.08))) + size * 0.13 : 0) + width(font, c.text.toUpperCase(), size, track);

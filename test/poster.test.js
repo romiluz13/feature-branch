@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { Resvg } from '@resvg/resvg-js';
 import { makePoster } from '../site/lib/poster.js';
 import { loadFonts } from '../site/lib/type.js';
 import { random } from '../site/lib/scenes.js';
@@ -11,6 +12,8 @@ const fonts = await loadFonts(async (p) => new Uint8Array(readFileSync(new URL(p
 const samples = readdirSync(new URL('samples/', site)).map((f) => JSON.parse(readFileSync(new URL(`samples/${f}`, site))));
 const lettered = (svg) => [...svg.matchAll(/data-text="([^"]*)"/g)].map((m) => m[1].replaceAll('&amp;', '&').replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>'));
 
+// Where a piece of the drawing really lands on the sheet, as the renderer sees it.
+const box = (drawing) => new Resvg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1500" width="1000" height="1500">${drawing}</svg>`, { font: { loadSystemFonts: false } }).getBBox();
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 const WEEK = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
@@ -110,20 +113,47 @@ test('a painted picture replaces the house art, and the lettering stays the same
   assert.deepEqual(numbers(painted.svg), numbers(house.svg));
 });
 
-test('the bottom line never overlaps, even with a long date range and username', async () => {
+const letterBoxes = (svg) => [...svg.matchAll(/data-text="([^"]*)" fill="[^"]*" d="([^"]*)"/g)].map(([, text, d]) => ({ text, ...rect(box(`<path d="${d}"/>`)) }));
+const rect = ({ x, y, width: w, height: h }) => ({ left: x, top: y, right: x + w, bottom: y + h });
+const touch = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+test('the bottom lines never overlap, even with a long date range and username', async () => {
   const y = { ...samples.find((s) => s.login.startsWith('dot')), since: '2026-01-02', ownOnly: true, login: 'a'.repeat(39) };
-  const { svg } = await makePoster(y, { fonts });
-  const spans = [...svg.matchAll(/data-text="([^"]*)" fill="[^"]*" d="([^"]*)"/g)].slice(-3).map(([, text, d]) => {
-    const starts = [...d.matchAll(/M(-?[\d.]+)/g)].map((m) => Number(m[1]));
-    return { text, from: Math.min(...starts), to: Math.max(...starts) };
-  }).sort((a, b) => a.from - b.from);
-  assert.match(spans[0].text, /^Own repositories/);
-  assert.deepEqual(spans.map((s) => s.text.slice(0, 4)), ['Own ', 'romi', 'gith']);
-  assert.ok(spans[0].to + 8 < spans[1].from && spans[1].to + 8 < spans[2].from, JSON.stringify(spans.map(({ from, to }) => [from, to])));
+  const [legend, span, account, mark] = letterBoxes((await makePoster(y, { fonts })).svg).slice(-4);
+  assert.match(span.text, /^Own repositories/);
+  assert.deepEqual([account.text.slice(0, 11), mark.text.slice(0, 4)], ['github.com/', 'romi']);
+  const lines = [legend, span, account, mark];
+  for (const [i, a] of lines.entries()) {
+    assert.ok(a.left >= 0 && a.right <= 1000 && a.bottom <= 1500, `off the sheet: ${a.text}`);
+    for (const b of lines.slice(i + 1)) assert.ok(!touch(a, b), `${a.text} touches ${b.text}`);
+  }
 });
 
 test('a poster says where to make one', async () => {
   assert.ok(lettered((await makePoster(samples[0], { fonts })).svg).includes('romiluz13.github.io/feature-branch'));
+});
+
+// A feed shows the sheet about 400 px wide. There, the tall letters of a 14 px typeface are 10 px: less is not comfortably read.
+test('the address of the page is readable at feed size', async () => {
+  for (const y of samples) {
+    const { svg } = await makePoster(y, { fonts });
+    const d = svg.match(/data-text="romiluz13\.github\.io\/feature-branch" fill="[^"]*" d="([^"]*)"/)[1];
+    const tall = box(`<path d="${d}"/>`).height * (400 / 1000);
+    assert.ok(tall >= 10, `${y.login}: ${tall.toFixed(1)} px tall`);
+  }
+});
+
+test('the astronaut stays clear of the lettering on every space poster', async () => {
+  const juno = samples.find((s) => s.login.startsWith('juno'));
+  for (const y of [juno, { ...juno, ownOnly: true }, { ...juno, since: '2026-02-01' }]) {
+    const { takes } = await makePoster(y, { fonts });
+    for (let take = 0; take < takes; take++) {
+      const { svg, genre } = await makePoster(y, { fonts, take });
+      assert.equal(genre, 'space');
+      const astronaut = rect(box(svg.match(/<g data-astronaut[^>]*>.*?<\/g>/)[0]));
+      for (const line of letterBoxes(svg)) assert.ok(!touch(astronaut, line), `over "${line.text}"`);
+    }
+  }
 });
 
 test('extreme accounts still fit on the sheet', async () => {
